@@ -10,7 +10,7 @@
 2. Open Chat Keepsake and choose the exported file.
 3. Pick a title, dates, style, theme, background and page size, then choose **Make the book**.
 4. Tick messages, or whole days, to leave them out or to print only those.
-5. Choose **Download PDF**, or **Print**.
+5. Choose **Download PDF**, or **Print** (not shown in Safari or on iPhone and iPad).
 
 **Download PDF** gives the same design on every device, but its pages are pictures, so you cannot search the text. For a smaller PDF with text you can search, choose **Print** in Chrome or Edge on a computer, then **Save as PDF**. Leave the margins on **Default**, or page numbers can disappear.
 
@@ -26,7 +26,7 @@ Other people wrote parts of the chat. Ask them before you share the book.
 - Large chats make long books. A test chat with 5,000 messages and 300 photos made 222 A4 pages or 649 A5 pages.
 - Ticks are lost when you close the page, choose another file or change the date order.
 - Printed page numbers need a recent version of Chrome or Edge.
-- Safari, and every browser on iPhone and iPad, prints in one column on its own paper size, without page colour or page numbers. Use **Download PDF** there.
+- Safari, and every browser on iPhone and iPad, cannot print this design well, so they offer only **Download PDF**. Print that file instead.
 
 ## Run it on your computer
 

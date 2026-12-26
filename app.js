@@ -8,9 +8,10 @@ const DOTS = 8.4; // Photo pixels per millimetre of paper: about 210 dots per in
 const paper = new CSSStyleSheet(), tint = new CSSStyleSheet();
 document.adoptedStyleSheets = [paper, tint];
 // Safari, and every browser on iPhone and iPad, cuts columns through photos and ignores the @page size, colour and numbers.
+// They get only Download PDF. The .apple styles help people who print from the browser's own menu.
 const apple = CSS.supports('font', '-apple-system-body');
 $('book').classList.toggle('apple', apple);
-$('apple').hidden = !apple;
+$('print').hidden = apple;
 let chat, zip, text, page, pdfLink, back = {}, backLink, backJob = 0, photoSize, links = [], items = [], ticked = new Set();
 
 const say = (message) => { $('status').textContent = message; };
@@ -145,7 +146,7 @@ async function setBackground() {
     el.style.setProperty('--back-size', back.whole ? '100% auto' : `${TILE}px`);
     el.classList.toggle('plates', back.plates);
   }
-  $('plainPrint').hidden = !back.image;
+  $('plainPrint').hidden = apple || !back.image;
   // Colours the printed page to its edges. @page cannot read the theme's variables, and Chrome drops the colour too if there is an image.
   tint.replaceSync(`@page { background: ${back.color}; }`);
 }
