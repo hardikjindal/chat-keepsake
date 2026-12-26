@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Chat Kitaab: turn a WhatsApp chat into a book</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Chat Kitaab</h1>
+  <p>Turn a WhatsApp chat into a book you can print. Your chat stays on this device. Nothing is uploaded.</p>
+  <noscript>Please turn on JavaScript to make a book.</noscript>
+
+  <details>
+    <summary>How to export a chat</summary>
+    <ol>
+      <li>Open the chat in WhatsApp.</li>
+      <li>Find <b>Export chat</b>. On Android it is in the menu, under <b>More</b>. On iPhone, tap the chat's name first.</li>
+      <li>Choose to include media if you want photos.</li>
+      <li>Save the file, then choose it here.</li>
+    </ol>
+  </details>
+
+  <label class="file">Choose the exported file (.zip or .txt)
+    <input type="file" id="file" accept=".zip,.txt,application/zip,text/plain">
+  </label>
+
+  <form id="options" hidden>
+    <label>Book title <input id="title" maxlength="80" required></label>
+    <div class="pair">
+      <label>From <input type="date" id="from" required></label>
+      <label>To <input type="date" id="to" required></label>
+    </div>
+    <label>Dates in the file are written
+      <select id="order"><option value="dmy">Day first (25/12)</option><option value="mdy">Month first (12/25)</option></select>
+    </label>
+    <label class="tick"><input type="checkbox" id="photos" checked> Include photos</label>
+    <p>Other people wrote parts of this chat. Ask them before you share the book.</p>
+    <button>Make the book</button>
+  </form>
+
+  <p id="status" role="status"></p>
+  <button id="print" type="button" hidden>Print or save as PDF</button>
+</main>
+<article id="book" aria-label="Your book"></article>
+</body>
+</html>
