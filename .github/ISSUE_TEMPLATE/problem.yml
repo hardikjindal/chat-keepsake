@@ -1,0 +1,25 @@
+name: Something does not work
+description: An export that does not open, a wrong date, a broken page or PDF
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not attach a real chat, its photos or screenshots of it.** This page is public. Replace names and words with made-up ones."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari
+    validations:
+      required: true
+  - type: textarea
+    id: line
+    attributes:
+      label: If the export does not open, one made-up line in the same format
+      placeholder: "25/12/2026, 9:41 pm - Anna: Hello"
+      render: text

@@ -3,7 +3,7 @@
   "name": "chat-keepsake",
   "compatibility_date": "2026-12-01",
   "main": "worker.js",
-  "assets": { "directory": "./site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/"] },
+  "assets": { "directory": "./site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/", "/privacy", "/cookies", "/terms"] },
   "routes": [{ "pattern": "keepsake.strikingstories.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false

@@ -1,4 +1,4 @@
-// Runs only for the start page: sends http visitors to https, so nobody can change the page on its way to them.
+// Runs only for the pages, not the other files: sends http visitors to https, so nobody can change the page on its way to them.
 export default {
   fetch(request, env) {
     const url = new URL(request.url);

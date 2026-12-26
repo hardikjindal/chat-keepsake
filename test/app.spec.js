@@ -190,3 +190,17 @@ test('the answers for search engines match the page', async ({ page }) => {
   for (const file of ['share.png', 'icon-180.png', 'robots.txt', 'sitemap.xml', 'llms.txt', 'jakarta.woff2'])
     expect((await page.request.get(`/${file}`)).status(), file).toBe(200);
 });
+
+test('has policies, and keeps their promise to store nothing', async ({ page, context }) => {
+  for (const [link, title] of [['Privacy policy', 'Privacy Policy'], ['Cookie policy', 'Cookie Policy'], ['Terms of use', 'Terms of Use']]) {
+    await page.click(`footer >> text=${link}`);
+    await expect(page.locator('h1')).toHaveText(title);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.click('.brand');
+  }
+  await page.click('#trySample');
+  await page.click('text=Make the book');
+  await expect(page.locator('#bar')).toBeVisible();
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
