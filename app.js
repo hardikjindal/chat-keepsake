@@ -1,5 +1,6 @@
 import { readChat } from './chat.js';
 import { openZip } from './zip.js';
+import { drawBook } from './pdf.js';
 
 const $ = (id) => document.getElementById(id);
 const DOTS = 8.4; // Photo pixels per millimetre of paper: about 210 dots per inch.
@@ -9,7 +10,7 @@ document.adoptedStyleSheets = [paper, tint];
 const apple = CSS.supports('font', '-apple-system-body');
 $('book').classList.toggle('apple', apple);
 $('apple').hidden = !apple;
-let chat, zip, text, photoSize, links = [], items = [], ticked = new Set();
+let chat, zip, text, page, pdfLink, photoSize, links = [], items = [], ticked = new Set();
 
 const say = (message) => { $('status').textContent = message; };
 const add = (parent, tag, className, content) => {
@@ -21,7 +22,15 @@ const add = (parent, tag, className, content) => {
 };
 const show = (date, options) => new Date(`${date}T00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
 
+// A finished PDF no longer matches the book once anything changes.
+function dropPdf() {
+  if (pdfLink) URL.revokeObjectURL(pdfLink);
+  pdfLink = null;
+  $('save').hidden = true;
+}
+
 function clearBook() {
+  dropPdf();
   links.forEach((link) => URL.revokeObjectURL(link));
   links = [];
   $('book').replaceChildren();
@@ -33,6 +42,7 @@ function setPaper() {
   const [width, height] = $('size').value ? $('size').value.split(' ').map(Number) : [$('width').valueAsNumber, $('height').valueAsNumber];
   const columns = Number($('columns').value) || (width >= 200 ? 2 : 1);
   const photo = Math.round(height * 0.45);
+  page = { width, height, columns, photo };
   photoSize = Math.round(Math.max((width - 28) / columns, photo) * DOTS); // The side margins take 28 mm.
   paper.replaceSync(`@page { size: ${width}mm ${height}mm; } article { --photo: ${photo}mm; --cover: ${height - 34}mm; --columns: ${columns > 1 ? columns : 'auto'}; }`);
 }
@@ -95,6 +105,7 @@ $('order').addEventListener('change', () => {
 });
 
 function setLook() {
+  dropPdf();
   $('book').dataset.theme = $('theme').value;
   $('book').dataset.layout = $('layout').value;
   // Colours the printed page to its edges. @page cannot read the theme's variables.
@@ -155,6 +166,7 @@ function addTick(box, label) {
 
 // Hides what will not be printed, and keeps a name above the first printed message of each person.
 function showChoice() {
+  dropPdf();
   const only = $('mode').value === 'only';
   const used = new Set(), full = new Map();
   let day, sender, first, last, count = 0;
@@ -181,7 +193,7 @@ function showChoice() {
   const long = { day: 'numeric', month: 'long', year: 'numeric' };
   $('dates').textContent = first ? `${show(first.date, long)} to ${show(last.date, long)}` : '';
   $('count').textContent = `${count.toLocaleString('en')} of ${items.length.toLocaleString('en')} messages will be printed`;
-  $('print').disabled = !count;
+  $('print').disabled = $('pdf').disabled = !count;
 }
 
 $('mode').addEventListener('change', showChoice);
@@ -260,7 +272,7 @@ $('options').addEventListener('submit', async (event) => {
   try {
     const unread = await makeBook(messages);
     $('bar').hidden = false;
-    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick messages to leave them out, or to print only those. For a PDF, choose "Save as PDF" in the print window. Leave its margins on "Default".`);
+    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick messages to leave them out, or to print only those. "Download PDF" works on every device. Its pages are pictures. For a PDF with text you can search, print from Chrome or Edge on a computer and choose "Save as PDF", with margins on "Default".`);
   } catch (error) {
     clearBook();
     say(`The book could not be made. ${error.message}`);
@@ -270,3 +282,47 @@ $('options').addEventListener('submit', async (event) => {
 });
 
 $('print').addEventListener('click', () => print());
+
+$('pdf').addEventListener('click', async () => {
+  dropPdf();
+  const style = getComputedStyle($('book')), color = (name) => style.getPropertyValue(`--${name}`).trim();
+  const title = document.querySelector('.cover h2').textContent;
+  const count = $('count').textContent;
+  let month, day;
+  const messages = items.filter(({ box }) => !box.classList.contains('out')).map(({ m, box, name, dayBox, monthBox }) => {
+    const item = {
+      month: monthBox !== month && monthBox.textContent,
+      day: dayBox !== day && dayBox.textContent,
+      name: !name.hidden && m.sender,
+      mine: box.classList.contains('mine'),
+      label: box.querySelector('i')?.textContent,
+      image: box.querySelector('img'),
+      text: m.text,
+      time: m.time,
+    };
+    [month, day] = [monthBox, dayBox];
+    return item;
+  });
+  const open = [...document.querySelectorAll('main, #book, #bar label')];
+  open.forEach((el) => { el.inert = true; });
+  $('pdf').disabled = $('print').disabled = true;
+  try {
+    const pdf = await drawBook({
+      title, messages, paper: page, dates: $('dates').textContent,
+      look: { bubbles: $('layout').value === 'bubbles', font: color('font'), ink: color('ink'), accent: color('accent'), paper: color('paper'), mine: color('mine'), theirs: color('theirs'), line: color('line') },
+      onPage: (n) => { if (n % 10 === 1) $('count').textContent = `Making page ${n.toLocaleString('en')}…`; },
+    });
+    pdfLink = URL.createObjectURL(pdf);
+    $('save').href = pdfLink;
+    $('save').download = `${title.replace(/[\\/:*?"<>|\s]+/g, ' ').trim() || 'Our chat'}.pdf`;
+    $('save').textContent = `Save the PDF (${Math.max(1, Math.round(pdf.size / 1e6)).toLocaleString('en')} MB)`;
+    $('save').hidden = false;
+    $('count').textContent = count;
+    $('save').click();
+  } catch (error) {
+    $('count').textContent = `The PDF could not be made. ${error.message}`;
+  } finally {
+    open.forEach((el) => { el.inert = false; });
+    $('pdf').disabled = $('print').disabled = false;
+  }
+});

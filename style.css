@@ -17,6 +17,7 @@ button:disabled { opacity: .6; cursor: default; }
 #bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: center; padding: .5rem 1rem; background: #fff; border-bottom: 1px solid #857668; }
 #bar label { display: flex; gap: .5rem; align-items: center; margin: 0; }
 #bar select { width: auto; margin: 0; }
+#save { padding: .6rem 0; color: var(--accent); font-weight: 600; }
 
 article { --font: Georgia, 'Noto Serif', serif; --paper: #f7f0e4; --mine: #f3d9c6; --theirs: #fff; --line: #cdb99f; }
 article[data-theme=rose] { --ink: #3a2028; --accent: #a8325a; --paper: #fdf1f3; --mine: #f8d3dd; --line: #e3b3c0; }

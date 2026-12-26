@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { makeZip } from './make-zip.js';
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -123,4 +124,25 @@ test('shows bubbles on the right side, with readable file names', async ({ page 
   await page.selectOption('#columns', '1');
   await expect(page.locator('#status')).toContainText('The page changed');
   await expect(page.locator('#bar')).toBeHidden();
+});
+
+test('downloads a PDF of the chosen messages', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const long = Array.from({ length: 60 }, (_, i) => `line ${i}`).join('\n');
+  await pick(page, 'chat.zip', makeZip({ '_chat.txt': `${chat}\n03/01/2027, 9:00 am - Ben: ${long}`, 'IMG-1.png': png, 'IMG-2.png': 'broken' }));
+  await page.fill('#title', 'Anna / Ben');
+  await page.click('text=Make the book');
+  const save = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#pdf')]);
+    return [download.suggestedFilename(), (await readFile(await download.path())).toString('latin1')];
+  };
+  const [name, pdf] = await save();
+  expect(name).toBe('Anna Ben.pdf');
+  expect(pdf).toMatch(/^%PDF-1\.4[^]*%%EOF\n$/);
+  expect(pdf).toContain('/Count 4 ');
+  await page.getByLabel('Tick all messages of Sunday 3 January').click();
+  await expect(page.locator('#save'), 'an old PDF is not offered').toBeHidden();
+  expect((await save())[1]).toContain('/Count 2 ');
+  expect(errors).toEqual([]);
 });

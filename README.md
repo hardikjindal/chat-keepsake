@@ -10,7 +10,9 @@
 2. Open Chat Keepsake and choose the exported file.
 3. Pick a title, dates, style, theme and page size, then choose **Make the book**.
 4. Tick messages, or whole days, to leave them out or to print only those.
-5. Choose **Print or save as PDF**. Leave the margins on **Default**, or page numbers can disappear.
+5. Choose **Download PDF**, or **Print**.
+
+**Download PDF** gives the same design on every device, but its pages are pictures, so you cannot search the text. For a smaller PDF with text you can search, choose **Print** in Chrome or Edge on a computer, then **Save as PDF**. Leave the margins on **Default**, or page numbers can disappear.
 
 Messages show as chat bubbles or as simple text, in one or two columns. There are five themes. Page sizes are A4, A5, A6, Letter, half letter, 6 × 9 in, 8 × 8 in, or your own.
 
@@ -23,8 +25,8 @@ Other people wrote parts of the chat. Ask them before you share the book.
 - Chat Keepsake sets no limit on messages, photos or file size, but browsers do. In a test, Chrome printed 25,000 messages (2,172 A5 pages) and failed at 50,000. Print a longer chat in parts, using the dates.
 - Large chats make long books. A test chat with 5,000 messages and 300 photos made 222 A4 pages or 649 A5 pages.
 - Ticks are lost when you close the page, choose another file or change the date order.
-- Page numbers need a recent version of Chrome or Edge.
-- Safari, and every browser on iPhone and iPad, prints in one column on its own paper size, without page colour or page numbers. For the full design, use Chrome or Edge on a computer.
+- Printed page numbers need a recent version of Chrome or Edge.
+- Safari, and every browser on iPhone and iPad, prints in one column on its own paper size, without page colour or page numbers. Use **Download PDF** there.
 
 ## Run it on your computer
 
@@ -41,4 +43,4 @@ npm install
 npm test
 ```
 
-`chat.js` reads the chat, `zip.js` opens the export and `app.js` makes the book. Never add a real chat to this repository, even as a test.
+`chat.js` reads the chat, `zip.js` opens the export, `app.js` makes the book and `pdf.js` makes the PDF. Never add a real chat to this repository, even as a test.
