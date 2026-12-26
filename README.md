@@ -22,7 +22,7 @@ Other people wrote parts of the chat. Ask them before you share the book.
 
 - Videos and voice messages appear only as a label.
 - Notices, deleted messages and media missing from the export are left out. Deleted messages are recognised in English only. In other languages, tick them to leave them out.
-- Chat Keepsake sets no limit on messages, photos or file size, but browsers do. In a test, Chrome printed 25,000 messages (2,172 A5 pages) and failed at 50,000. Print a longer chat in parts, using the dates.
+- Chat Keepsake sets no limit on messages, photos or file size, but browsers do. In tests on a computer, **Print** in Chrome worked with 25,000 messages and failed at 50,000. **Download PDF** made 50,000 messages into 4,631 A5 pages, a file of about 800 MB. Phones have less memory, so make a long chat in parts, using the dates.
 - Large chats make long books. A test chat with 5,000 messages and 300 photos made 222 A4 pages or 649 A5 pages.
 - Ticks are lost when you close the page, choose another file or change the date order.
 - Printed page numbers need a recent version of Chrome or Edge.
