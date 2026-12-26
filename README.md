@@ -8,13 +8,13 @@
 
 1. In WhatsApp, open a chat and choose **Export chat**. Include media if you want photos.
 2. Open Chat Keepsake and choose the exported file.
-3. Pick a title, dates, style, theme and page size, then choose **Make the book**.
+3. Pick a title, dates, style, theme, background and page size, then choose **Make the book**.
 4. Tick messages, or whole days, to leave them out or to print only those.
 5. Choose **Download PDF**, or **Print**.
 
 **Download PDF** gives the same design on every device, but its pages are pictures, so you cannot search the text. For a smaller PDF with text you can search, choose **Print** in Chrome or Edge on a computer, then **Save as PDF**. Leave the margins on **Default**, or page numbers can disappear.
 
-Messages show as chat bubbles or as simple text, in one or two columns. There are five themes. Page sizes are A4, A5, A6, Letter, half letter, 6 × 9 in, 8 × 8 in, or your own.
+Messages show as chat bubbles or as simple text, in one or two columns. There are six themes. The background can be plain, a ready-made pattern, your own colour or your own picture, and a preview shows the result before you make the book. Only **Download PDF** keeps patterns and pictures. Page sizes are A4, A5, A6, Letter, half letter, 6 × 9 in, 8 × 8 in, or your own.
 
 Other people wrote parts of the chat. Ask them before you share the book.
 
@@ -43,4 +43,4 @@ npm install
 npm test
 ```
 
-`chat.js` reads the chat, `zip.js` opens the export, `app.js` makes the book and `pdf.js` makes the PDF. Never add a real chat to this repository, even as a test.
+`chat.js` reads the chat, `zip.js` opens the export, `app.js` makes the book, `background.js` draws the backgrounds and `pdf.js` makes the PDF. Never add a real chat to this repository, even as a test.

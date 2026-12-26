@@ -1,6 +1,7 @@
 import { readChat } from './chat.js';
 import { openZip } from './zip.js';
 import { drawBook } from './pdf.js';
+import { TILE, pattern, picture } from './background.js';
 
 const $ = (id) => document.getElementById(id);
 const DOTS = 8.4; // Photo pixels per millimetre of paper: about 210 dots per inch.
@@ -10,7 +11,7 @@ document.adoptedStyleSheets = [paper, tint];
 const apple = CSS.supports('font', '-apple-system-body');
 $('book').classList.toggle('apple', apple);
 $('apple').hidden = !apple;
-let chat, zip, text, page, pdfLink, photoSize, links = [], items = [], ticked = new Set();
+let chat, zip, text, page, pdfLink, back = {}, backLink, backJob = 0, photoSize, links = [], items = [], ticked = new Set();
 
 const say = (message) => { $('status').textContent = message; };
 const add = (parent, tag, className, content) => {
@@ -40,6 +41,7 @@ function clearBook() {
 
 function setPaper() {
   const [width, height] = $('size').value ? $('size').value.split(' ').map(Number) : [$('width').valueAsNumber, $('height').valueAsNumber];
+  if (!(width >= 80 && height >= 80)) return; // Still typing a size.
   const columns = Number($('columns').value) || (width >= 200 ? 2 : 1);
   const photo = Math.round(height * 0.45);
   page = { width, height, columns, photo };
@@ -106,17 +108,58 @@ $('order').addEventListener('change', () => {
 
 function setLook() {
   dropPdf();
-  $('book').dataset.theme = $('theme').value;
-  $('book').dataset.layout = $('layout').value;
-  // Colours the printed page to its edges. @page cannot read the theme's variables.
-  tint.replaceSync(`@page { background: ${getComputedStyle($('book')).getPropertyValue('--paper')}; }`);
+  for (const el of [$('book'), $('sample')]) {
+    el.dataset.theme = $('theme').value;
+    el.dataset.layout = $('layout').value;
+  }
   $('mine').hidden = $('layout').value !== 'bubbles';
   for (const { m, box } of items) box.classList.toggle('mine', m.sender === $('me').value);
 }
 for (const id of ['theme', 'layout', 'me']) $(id).addEventListener('change', setLook);
 
+// Draws the background once, for the preview, the book, the printed page and the PDF.
+async function setBackground() {
+  const job = ++backJob;
+  dropPdf();
+  const kind = $('background').value, file = $('picture').files[0];
+  $('colourBox').hidden = kind !== 'colour';
+  $('pictureBox').hidden = kind !== 'picture';
+  const style = getComputedStyle($('sample')), color = (name) => style.getPropertyValue(`--${name}`).trim();
+  const next = { color: kind === 'colour' ? $('colour').value : color('paper'), whole: kind === 'picture' };
+  try {
+    if (kind === 'picture') next.image = file && await picture(file, page.width, page.height, color('paper'), $('fade').value / 100);
+    else if (kind && kind !== 'colour') next.image = pattern(kind, color('paper'), color('line'));
+  } catch {
+    if (job === backJob) say('This picture could not be opened. Choose a JPG or PNG picture.');
+  }
+  const blob = next.image && await new Promise((done) => next.image.toBlob(done, 'image/jpeg', 0.92));
+  if (job !== backJob) return; // Something newer was chosen meanwhile.
+  if (backLink) URL.revokeObjectURL(backLink);
+  backLink = blob ? URL.createObjectURL(blob) : null;
+  next.plates = Boolean(next.image) || kind === 'colour'; // Text then gets a plain plate, so it stays readable.
+  back = next;
+  const image = backLink ? `url("${backLink}")` : 'none';
+  for (const el of [$('book'), $('sample')]) {
+    el.style.setProperty('--page', back.color);
+    el.style.setProperty('--back', image);
+    el.style.setProperty('--back-size', back.whole ? '100% auto' : `${TILE}px`);
+    el.classList.toggle('plates', back.plates);
+  }
+  $('plainPrint').hidden = !back.image;
+  // Colours the printed page to its edges. @page cannot read the theme's variables, and Chrome drops the colour too if there is an image.
+  tint.replaceSync(`@page { background: ${back.color}; }`);
+}
+for (const id of ['background', 'picture']) $(id).addEventListener('change', setBackground);
+for (const id of ['colour', 'fade']) $(id).addEventListener('input', setBackground);
+$('theme').addEventListener('change', () => {
+  if ($('theme').value === 'messenger' && !$('background').value) $('background').value = 'doodles';
+  setBackground();
+});
+
 // Photos are sized for the page, so a new page needs a new book. Ticks are kept.
 for (const id of ['size', 'width', 'height', 'columns']) $(id).addEventListener('change', () => {
+  setPaper();
+  if ($('background').value === 'picture') setBackground();
   if (!items.length) return;
   clearBook();
   say('The page changed. Choose "Make the book" again.');
@@ -214,8 +257,9 @@ function fileLabel(name) {
 
 async function makeBook(messages) {
   const cover = add($('book'), 'header', 'cover');
-  add(cover, 'h2', '', $('title').value).dir = 'auto';
-  add(cover, 'p').id = 'dates';
+  const plate = add(cover, 'div', 'plate');
+  add(plate, 'h2', '', $('title').value).dir = 'auto';
+  add(plate, 'p').id = 'dates';
   const book = add($('book'), 'div', 'pages');
 
   let month, day, monthBox, dayBox, unread = 0;
@@ -283,10 +327,14 @@ $('options').addEventListener('submit', async (event) => {
 
 $('print').addEventListener('click', () => print());
 
+setPaper();
+setLook();
+setBackground();
+
 $('pdf').addEventListener('click', async () => {
   dropPdf();
   const style = getComputedStyle($('book')), color = (name) => style.getPropertyValue(`--${name}`).trim();
-  const title = document.querySelector('.cover h2').textContent;
+  const title = $('book').querySelector('.cover h2').textContent;
   const count = $('count').textContent;
   let month, day;
   const messages = items.filter(({ box }) => !box.classList.contains('out')).map(({ m, box, name, dayBox, monthBox }) => {
@@ -309,7 +357,7 @@ $('pdf').addEventListener('click', async () => {
   try {
     const pdf = await drawBook({
       title, messages, paper: page, dates: $('dates').textContent,
-      look: { bubbles: $('layout').value === 'bubbles', font: color('font'), ink: color('ink'), accent: color('accent'), paper: color('paper'), mine: color('mine'), theirs: color('theirs'), line: color('line') },
+      look: { bubbles: $('layout').value === 'bubbles', font: color('font'), ink: color('ink'), accent: color('accent'), paper: color('paper'), mine: color('mine'), theirs: color('theirs'), line: color('line'), back },
       onPage: (n) => { if (n % 10 === 1) $('count').textContent = `Making page ${n.toLocaleString('en')}…`; },
     });
     pdfLink = URL.createObjectURL(pdf);

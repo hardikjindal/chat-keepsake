@@ -8,7 +8,7 @@ const phone = process.argv.includes('--phone');
 const port = Number(process.env.PORT) || 8140;
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
 // Only the app's own files are served, never the whole folder.
-const allowed = /^\/(index\.html|(?:app|chat|pdf|zip)\.js|style\.css|icon\.svg)$/;
+const allowed = /^\/(index\.html|(?:app|background|chat|pdf|zip)\.js|style\.css|icon\.svg)$/;
 
 createServer(async (req, res) => {
   const path = req.url.split('?')[0].replace(/^\/$/, '/index.html');

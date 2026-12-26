@@ -1,6 +1,8 @@
 // Draws the book on a canvas, page by page, and packs the pages in a PDF. Phones need this: Apple's print engine ignores the page design.
 // shortcut: pages are pictures, so their text cannot be searched. Embed fonts if people ask for that.
 // All sizes are CSS pixels and follow the print rules in style.css.
+import { TILE } from './background.js';
+
 const MM = 96 / 25.4;
 const DOTS = 220; // Per inch.
 const MAX_AREA = 16e6; // iPhones refuse a larger canvas.
@@ -82,7 +84,8 @@ export function writePdf(pages, width, height, title) {
   return new Blob(parts, { type: 'application/pdf' });
 }
 
-// paper: { width, height, photo } in millimetres and columns. look: { bubbles, font, ink, accent, paper, mine, theirs, line }.
+// paper: { width, height, photo } in millimetres and columns. look: { bubbles, font, ink, accent, paper, mine, theirs, line, back }.
+// back: { color, image: canvas, whole: true for one picture per page, plates: true to put text on plain plates }.
 // messages: [{ month, day, name, mine, label, text, time, image }]. month, day and name are set only where they are shown.
 export async function drawBook({ title, dates, messages, paper, look, onPage }) {
   const width = paper.width * MM, height = paper.height * MM;
@@ -105,10 +108,21 @@ export async function drawBook({ title, dates, messages, paper, look, onPage }) 
     pen.fillText(text, x, at);
   };
   const rule = (from, to, at, color) => { pen.fillStyle = color; pen.fillRect(from, at, to - from, 1); };
+  const { plates } = look.back;
+  const plate = (x, at, wide, tall, round) => {
+    if (!plates) return;
+    pen.fillStyle = look.paper;
+    pen.beginPath();
+    pen.roundRect(x, at, wide, tall, round);
+    pen.fill();
+  };
   const newPage = () => {
     pen.setTransform(scale, 0, 0, scale, 0, 0);
-    pen.fillStyle = look.paper;
+    const { color, image, whole } = look.back;
+    pen.fillStyle = color;
     pen.fillRect(0, 0, width + 1, height + 1);
+    if (image && whole) pen.drawImage(image, 0, 0, width, height);
+    else if (image) for (let across = 0; across < width; across += TILE) for (let down = 0; down < height; down += TILE) pen.drawImage(image, across, down, TILE, TILE);
     column = 0;
     y = top;
   };
@@ -136,7 +150,9 @@ export async function drawBook({ title, dates, messages, paper, look, onPage }) 
     big *= 0.9;
   } while (big > 10 && lines.length * big * 1.4 > (bottom - top) * 0.6);
   big /= 0.9;
+  const wide = Math.max(measure(`13.3px ${look.font}`)(dates), ...lines.map(measure(`${big}px ${SERIF}`)));
   let at = (top + bottom - lines.length * big * 1.25 - 80) / 2;
+  plate(width / 2 - wide / 2 - 32, at - 20, wide + 64, lines.length * big * 1.25 + 126, 8);
   for (const line of lines) write(line, width / 2, at += big * 1.25, `${big}px ${SERIF}`, look.accent, 'center', RTL.test(title));
   rule(width / 2 - 40, width / 2 + 40, at + 34, look.accent);
   write(dates, width / 2, at + 72, `13.3px ${look.font}`, look.ink, 'center');
@@ -145,22 +161,30 @@ export async function drawBook({ title, dates, messages, paper, look, onPage }) 
 
   const body = `13.33px ${look.font}`, label = `italic ${body}`, small = `11.2px ${look.font}`;
   for (const m of messages) {
-    const padX = !look.bubbles ? 0 : m.image ? 4.8 : 11.2, padTop = !look.bubbles ? 0 : m.image ? 4.8 : 6.4, padEnd = look.bubbles ? 6.4 : 0;
+    const edge = plates ? 3 : 0;
+    const padX = !look.bubbles ? edge * 2.7 : m.image ? 4.8 : 11.2, padTop = !look.bubbles ? edge : m.image ? 4.8 : 6.4, padEnd = look.bubbles ? 6.4 : edge;
     const inset = look.bubbles && m.image ? 6.4 : 0; // A caption sits a little inside the edge of its photo.
     const most = (look.bubbles ? room * 0.88 : room) - 2 * padX;
     const rtl = RTL.test(m.text);
 
     const heads = [
-      m.month && [y > top ? 32 : 0, 33, (at) => write(m.month, x + room / 2, at + 25, `25.6px ${SERIF}`, look.accent, 'center')],
+      m.month && [y > top ? 32 : 0, 33, (at) => {
+        const font = `25.6px ${SERIF}`, wide = measure(font)(m.month) + 32;
+        plate(x + (room - wide) / 2, at, wide, 33, 8);
+        write(m.month, x + room / 2, at + 25, font, look.accent, 'center');
+      }],
       m.day && [y > top || m.month ? 17.6 : 0, 28, (at) => {
         const font = `italic 13.6px ${look.font}`, half = measure(font)(m.day) / 2 + 12;
+        plate(x + room / 2 - half, at, half * 2, 21, 10);
         write(m.day, x + room / 2, at + 15, font, look.accent, 'center');
+        if (plates) return;
         rule(x, x + room / 2 - half, at + 10, look.line);
         rule(x + room / 2 + half, x + room, at + 10, look.line);
       }],
       m.name && [m.day || y === top ? 0 : 9.6, 20, (at) => {
-        const right = look.bubbles && m.mine;
-        write(m.name, right ? x + room : x, at + 14, `bold 12.8px ${look.font}`, look.accent, right ? 'right' : 'left');
+        const right = look.bubbles && m.mine, font = `bold 12.8px ${look.font}`, wide = measure(font)(m.name) + 16, inset = plates ? 8 : 0;
+        plate(right ? x + room - wide : x, at, wide, 18, 8);
+        write(m.name, right ? x + room - inset : x + inset, at + 14, font, look.accent, right ? 'right' : 'left');
       }],
     ].filter(Boolean);
     const headHeight = heads.reduce((sum, [before, tall]) => sum + before + tall, 0);
@@ -208,7 +232,7 @@ export async function drawBook({ title, dates, messages, paper, look, onPage }) 
         pen.fill();
         pen.strokeStyle = look.line;
         pen.stroke();
-      }
+      } else plate(boxLeft, y, boxWidth, tall, 6);
       let line = y + padTop;
       if (photo) {
         await photo.decode();
@@ -221,7 +245,7 @@ export async function drawBook({ title, dates, messages, paper, look, onPage }) 
         line += photoHeight;
         photo = null;
       }
-      const from = boxLeft + padX + inset, to = look.bubbles ? boxLeft + boxWidth - padX - inset : x + room;
+      const from = boxLeft + padX + inset, to = look.bubbles || plates ? boxLeft + boxWidth - padX - inset : x + room;
       for (const row of now) {
         const base = line + 14.5;
         write(row.text, row.rtl ? to : from, base, row.font, look.ink, row.rtl ? 'right' : 'left', row.rtl);

@@ -22,7 +22,7 @@ test('makes a book with photos and sends nothing', async ({ page }) => {
   await page.fill('#title', 'Anna & Ben');
   await page.click('text=Make the book');
   await expect(page.locator('#status')).toContainText('Your book is ready. 1 photo could not be read');
-  await expect(page.locator('.cover h2')).toHaveText('Anna & Ben');
+  await expect(page.locator('#book .cover h2')).toHaveText('Anna & Ben');
   await expect(page.locator('#book h3')).toHaveText(['December 2026', 'January 2027']);
   await expect(page.locator('#book')).toContainText('<b>Hello</b>');
   await expect(page.locator('#book img')).toHaveCount(1);
@@ -36,7 +36,7 @@ test('uses the chosen dates and can leave photos out', async ({ page }) => {
   await page.fill('#to', '2026-12-31');
   await page.uncheck('#photos');
   await page.click('text=Make the book');
-  await expect(page.locator('.message')).toHaveCount(2);
+  await expect(page.locator('#book .message')).toHaveCount(2);
   await expect(page.locator('#book img')).toHaveCount(0);
 });
 
@@ -58,7 +58,7 @@ test('leaves out ticked messages, or prints only those', async ({ page }) => {
   ].join('\n')));
   await page.click('text=Make the book');
   await page.emulateMedia({ media: 'print' });
-  const names = page.locator('.message b:visible'), texts = page.locator('.message p:visible');
+  const names = page.locator('#book .message b:visible'), texts = page.locator('#book .message p:visible');
   await expect(names).toHaveText(['Anna', 'Ben']);
   const tick = async (label) => {
     await page.emulateMedia({ media: 'screen' });
@@ -72,7 +72,7 @@ test('leaves out ticked messages, or prints only those', async ({ page }) => {
   await tick('Tick all messages of Saturday 2 January');
   await expect(texts).toHaveText([/two/]);
   await expect(page.locator('h3:visible')).toHaveText(['December 2026']);
-  await expect(page.locator('.cover p')).toHaveText('24 December 2026 to 24 December 2026');
+  await expect(page.locator('#book .cover p')).toHaveText('24 December 2026 to 24 December 2026');
 
   await page.emulateMedia({ media: 'screen' });
   await page.selectOption('#mode', 'only');
@@ -91,7 +91,7 @@ test('uses the chosen theme and page size', async ({ page, browserName }) => {
   await page.fill('#height', '254');
   await page.click('text=Make the book');
   await expect(page.locator('#bar')).toBeVisible();
-  await expect(page.locator('.cover h2')).toHaveCSS('color', 'rgb(47, 107, 60)');
+  await expect(page.locator('#book .cover h2')).toHaveCSS('color', 'rgb(47, 107, 60)');
   expect(await page.evaluate(() => document.adoptedStyleSheets[0].cssRules[0].cssText)).toContain('100mm 254mm');
   if (browserName !== 'chromium') return; // Only Chromium can make a PDF here.
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
@@ -113,9 +113,9 @@ test('shows bubbles on the right side, with readable file names', async ({ page 
   await expect(page.locator('#me')).toHaveValue('Ben');
   await page.selectOption('#size', '210 297');
   await page.click('text=Make the book');
-  await expect(page.locator('.mine')).toHaveText([/Contact: Aunt May 21:01/, /Voice message 21:02/]);
+  await expect(page.locator('#book .mine')).toHaveText([/Contact: Aunt May 21:01/, /Voice message 21:02/]);
   await page.selectOption('#me', 'Anna');
-  await expect(page.locator('.mine')).toHaveText([/Hello/]);
+  await expect(page.locator('#book .mine')).toHaveText([/Hello/]);
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.pages')).toHaveCSS('column-count', '2');
   await page.evaluate(() => document.querySelector('#book').classList.add('apple'));
@@ -145,4 +145,29 @@ test('downloads a PDF of the chosen messages', async ({ page }) => {
   await expect(page.locator('#save'), 'an old PDF is not offered').toBeHidden();
   expect((await save())[1]).toContain('/Count 2 ');
   expect(errors).toEqual([]);
+});
+
+test('previews backgrounds and puts them in the PDF', async ({ page }) => {
+  await pick(page, 'chat.txt', Buffer.from(chat));
+  const sample = page.locator('#sample');
+  await expect(sample).toHaveCSS('background-image', 'none');
+  await page.selectOption('#theme', 'messenger');
+  await expect(page.locator('#background')).toHaveValue('doodles');
+  await expect(sample).toHaveCSS('background-image', /blob:/);
+  await expect(page.locator('#plainPrint')).toBeVisible();
+
+  await page.selectOption('#background', 'colour');
+  await page.fill('#colour', '#336699');
+  await expect(sample).toHaveCSS('background-color', 'rgb(51, 102, 153)');
+  await expect(sample).toHaveCSS('background-image', 'none');
+
+  await page.selectOption('#background', 'picture');
+  await page.setInputFiles('#picture', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('broken') });
+  await expect(page.locator('#status')).toContainText('This picture could not be opened');
+  await page.setInputFiles('#picture', { name: 'a.png', mimeType: 'image/png', buffer: png });
+  await expect(sample).toHaveCSS('background-image', /blob:/);
+  await page.click('text=Make the book');
+  await expect(page.locator('#book')).toHaveCSS('background-image', /blob:/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#pdf')]);
+  expect((await readFile(await download.path())).toString('latin1')).toContain('/Count 2 ');
 });
