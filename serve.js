@@ -10,7 +10,8 @@ const site = new URL('./site/', import.meta.url);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain', xml: 'application/xml' };
 
 createServer(async (req, res) => {
-  const name = req.url.split('?')[0].slice(1) || 'index.html';
+  let name = req.url.split('?')[0].slice(1) || 'index.html';
+  if (!name.includes('.')) name += '.html';
   const type = types[name.split('.').pop()];
   try {
     // Only files listed in the site folder are served, so no address can reach outside it.

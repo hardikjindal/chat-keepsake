@@ -5,6 +5,7 @@
 - Website: https://keepsake.strikingstories.com/
 - Source code: https://github.com/hardikjindal/chat-keepsake
 - Made by: https://strikingstories.com/
+- Policies: https://keepsake.strikingstories.com/privacy, https://keepsake.strikingstories.com/cookies, https://keepsake.strikingstories.com/terms
 
 ## Facts
 

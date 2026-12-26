@@ -105,6 +105,12 @@ fieldset .tick { display: flex; align-items: center; gap: .6rem; min-height: 2.7
 .info .close { padding-block: 6rem; text-align: center; }
 .close p { margin-top: 1.5rem; }
 
+.legal { max-width: 46rem; margin: auto; padding: 2rem 1.25rem 5rem; }
+.legal h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem); }
+.legal h2 { margin: 2.2rem 0 .4rem; font-size: 1.3rem; letter-spacing: -.01em; }
+.legal p, .legal ul { margin: .5rem 0; }
+.legal li { margin: .6rem 0; }
+
 footer { display: grid; grid-template-columns: 1.2fr .8fr 1.6fr; gap: 2rem 3rem; padding: 3.5rem max(1.25rem, 50vw - 37rem); background: var(--navy); color: var(--parchment); font-size: .95rem; }
 footer h2 { font-size: 1.1rem; letter-spacing: 0; }
 footer nav { display: grid; align-content: start; gap: .2rem; }

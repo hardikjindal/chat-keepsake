@@ -53,9 +53,15 @@ npm test
 
 Everything the website serves is in `site/`. There, `chat.js` reads the chat, `zip.js` opens the export, `app.js` makes the book, `background.js` draws the backgrounds and `pdf.js` makes the PDF. Never add a real chat to this repository, even as a test.
 
+To change something, see [CONTRIBUTING.md](CONTRIBUTING.md). Plans are in [TODO.md](TODO.md).
+
+## Policies
+
+[Privacy](https://keepsake.strikingstories.com/privacy), [cookies](https://keepsake.strikingstories.com/cookies) and [terms](https://keepsake.strikingstories.com/terms) for the website, and [how to report a security problem](SECURITY.md).
+
 ## Publish
 
-`npm run deploy` puts the `site` folder on Cloudflare. It needs access to the Striking Stories account. To host your own copy, change the address in `wrangler.jsonc`, `site/index.html`, `site/robots.txt`, `site/sitemap.xml` and `site/llms.txt`.
+`npm run deploy` puts the `site` folder on Cloudflare. It needs access to the Striking Stories account. To host your own copy, change the address in `wrangler.jsonc`, the pages and text files in `site/`, and write your own policies.
 
 ## Licence
 
