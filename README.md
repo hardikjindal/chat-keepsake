@@ -1,13 +1,13 @@
-# Chat Kitaab
+# Chat Keepsake
 
-**Chat Kitaab turns an exported WhatsApp chat into a book you can print, with photos.** It runs in your browser. Your chat is never uploaded.
+**Chat Keepsake turns an exported WhatsApp chat into a book you can print, with photos.** It runs in your browser. Your chat is never uploaded.
 
 > Early trial. Not affiliated with WhatsApp. It has been tested with made-up chats, not yet with a wide range of real exports.
 
 ## Use
 
 1. In WhatsApp, open a chat and choose **Export chat**. Include media if you want photos.
-2. Open Chat Kitaab and choose the exported file.
+2. Open Chat Keepsake and choose the exported file.
 3. Pick a title and dates, then choose **Make the book**.
 4. Choose **Print or save as PDF**. Pages are A5.
 

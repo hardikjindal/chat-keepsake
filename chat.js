@@ -1,6 +1,6 @@
 // Reads the text file that WhatsApp makes with "Export chat".
-// Android: 25/12/2026, 9:41 pm - Asha: Hello
-// iPhone:  [25/12/2026, 9:41:05 PM] Asha: Hello
+// Android: 25/12/2026, 9:41 pm - Anna: Hello
+// iPhone:  [25/12/2026, 9:41:05 PM] Anna: Hello
 const HEAD = /^[\u200e\u200f\ufeff]*(\[)?(\d{1,4})[./-](\d{1,2})[./-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?(?:\s*([ap])\.?\s?m\.?)?(?:\]\s|\s-\s)/i;
 const PHOTO = /\.(jpe?g|png|webp)$/i;
 

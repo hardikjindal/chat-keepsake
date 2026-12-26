@@ -1,5 +1,5 @@
 {
-  "name": "chat-kitaab",
+  "name": "chat-keepsake",
   "version": "0.0.0",
   "private": true,
   "description": "Turn an exported WhatsApp chat into a printable book, without uploading it",

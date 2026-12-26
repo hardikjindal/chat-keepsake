@@ -9,17 +9,17 @@ const brief = (chat) => chat.messages.map((m) => [m.date, m.time, m.sender, m.te
 test('reads an Android chat with several lines, notices and missing media', () => {
   const chat = readChat([
     '25/12/2026, 9:41\u202fpm - Messages and calls are end-to-end encrypted.',
-    '25/12/2026, 9:41\u202fpm - Asha: Hello',
-    'second line: still Asha',
+    '25/12/2026, 9:41\u202fpm - Anna: Hello',
+    'second line: still Anna',
     '',
     'fourth line',
-    '26/12/2026, 12:05\u202fam - Ravi K: <Media omitted>',
-    '26/12/2026, 12:06\u202fam - Ravi K: नमस्ते 🙏 <This message was edited>',
-    '26/12/2026, 12:07\u202fam - Asha: This message was deleted',
+    '26/12/2026, 12:05\u202fam - Ben K: <Media omitted>',
+    '26/12/2026, 12:06\u202fam - Ben K: Café at 8? 🎉 <This message was edited>',
+    '26/12/2026, 12:07\u202fam - Anna: This message was deleted',
   ].join('\n'));
   assert.deepEqual(brief(chat), [
-    ['2026-12-25', '21:41', 'Asha', 'Hello\nsecond line: still Asha\n\nfourth line'],
-    ['2026-12-26', '00:06', 'Ravi K', 'नमस्ते 🙏'],
+    ['2026-12-25', '21:41', 'Anna', 'Hello\nsecond line: still Anna\n\nfourth line'],
+    ['2026-12-26', '00:06', 'Ben K', 'Café at 8? 🎉'],
   ]);
   assert.equal(chat.leftOut, 3);
 });
@@ -27,25 +27,25 @@ test('reads an Android chat with several lines, notices and missing media', () =
 test('reads an iPhone chat with its hidden marks', () => {
   const chat = readChat([
     '[12/25/26, 9:41:05\u202fPM] Family: \u200eMessages and calls are end-to-end encrypted.',
-    '\u200e[12/25/26, 9:42:00\u202fPM] ~\u202fAsha: \u200e<attached: 00001-PHOTO.jpg>',
-    '[12/25/26, 9:43:00\u202fPM] Ravi: \u200eimage omitted',
-    '[12/25/26, 9:44:00\u202fPM] Ravi: Lovely! \u200e<This message was edited>',
+    '\u200e[12/25/26, 9:42:00\u202fPM] ~\u202fAnna: \u200e<attached: 00001-PHOTO.jpg>',
+    '[12/25/26, 9:43:00\u202fPM] Ben: \u200eimage omitted',
+    '[12/25/26, 9:44:00\u202fPM] Ben: Lovely! \u200e<This message was edited>',
   ].join('\r\n'), ['00001-PHOTO.jpg']);
   assert.equal(chat.order, 'mdy');
   assert.deepEqual(chat.messages.map((m) => [m.sender, m.text, m.file, m.photo]), [
-    ['Asha', '', '00001-PHOTO.jpg', true],
-    ['Ravi', 'Lovely!', undefined, false],
+    ['Anna', '', '00001-PHOTO.jpg', true],
+    ['Ben', 'Lovely!', undefined, false],
   ]);
 });
 
-test('finds attachments in any language, with captions', () => {
+test('finds attachments by file name, whatever the wording, with captions', () => {
   const chat = readChat([
-    '25.12.26, 21:41 - Asha: \u200eIMG-1.jpg (Datei angehängt)\nUnser Hund',
-    '25.12.26, 21:42 - Asha: \u200ePTT-1.opus (Datei angehängt)',
-    '25.12.26, 21:43 - Asha: notes.txt (old)',
+    '25.12.26, 21:41 - Anna: \u200eIMG-1.jpg (attached file)\nOur dog',
+    '25.12.26, 21:42 - Anna: \u200ePTT-1.opus (attached file)',
+    '25.12.26, 21:43 - Anna: notes.txt (old)',
   ].join('\n'), ['IMG-1.jpg', 'PTT-1.opus']);
   assert.deepEqual(chat.messages.map((m) => [m.text, m.file, m.photo]), [
-    ['Unser Hund', 'IMG-1.jpg', true],
+    ['Our dog', 'IMG-1.jpg', true],
     ['', 'PTT-1.opus', false],
     ['notes.txt (old)', undefined, false],
   ]);
@@ -67,10 +67,10 @@ test('a pasted line with an impossible date stays in its message', () => {
 });
 
 test('reads zip entries and refuses broken files', async () => {
-  const good = makeZip({ '_chat.txt': 'नमस्ते'.repeat(100), 'फोटो.jpg': 'abc' });
+  const good = makeZip({ '_chat.txt': 'café'.repeat(100), 'café.jpg': 'abc' });
   const zip = await openZip(new Blob([good]));
-  assert.deepEqual(zip.names, ['_chat.txt', 'फोटो.jpg']);
-  assert.equal(await (await zip.read('_chat.txt')).text(), 'नमस्ते'.repeat(100));
+  assert.deepEqual(zip.names, ['_chat.txt', 'café.jpg']);
+  assert.equal(await (await zip.read('_chat.txt')).text(), 'café'.repeat(100));
   await assert.rejects(openZip(new Blob([good.subarray(0, 60)])), /not a complete zip/);
   await assert.rejects(openZip(new Blob(['hello'])), /not a complete zip/);
 });
