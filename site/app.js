@@ -14,6 +14,23 @@ $('book').classList.toggle('apple', apple);
 $('print').hidden = apple;
 let chat, zip, text, page, pdfLink, back = {}, backLink, backJob = 0, photoSize, links = [], items = [], ticked = new Set();
 
+const THEMES = { messenger: 'Messenger', classic: 'Classic', rose: 'Rose', forest: 'Forest', ocean: 'Ocean', plain: 'Black & white' };
+const BACKGROUNDS = { doodles: 'Doodles', '': 'Plain', hearts: 'Hearts', stars: 'Stars', dots: 'Dots', squares: 'Squares', colour: 'Your colour', picture: 'Your picture' };
+const SAMPLE = `24/12/2026, 18:02 - Anna: Are you home yet? The train looked full 🚆
+24/12/2026, 18:05 - Ben: Just walked in. Snow everywhere!
+24/12/2026, 18:06 - Ben: Mum says you still owe her a cake recipe
+24/12/2026, 18:09 - Anna: Ha ha, tell her it is a family secret 🤫
+24/12/2026, 21:47 - Anna: Remember our first Christmas in the tiny flat? One chair, two plates and that awful lamp.
+24/12/2026, 21:49 - Ben: I loved that lamp
+25/12/2026, 08:30 - Ben: Merry Christmas! 🎄
+25/12/2026, 08:31 - Anna: Merry Christmas ❤️
+25/12/2026, 08:33 - Anna: Open the small box first
+25/12/2026, 08:41 - Ben: You found the café photo. I have no words.
+25/12/2026, 08:42 - Anna: That is a first 😄
+01/01/2027, 00:01 - Ben: Happy new year! To many more messages.
+01/01/2027, 00:02 - Anna: To many more 🥂`;
+
+const choice = (name) => $('options').elements[name].value;
 const say = (message) => { $('status').textContent = message; };
 const add = (parent, tag, className, content) => {
   const el = document.createElement(tag);
@@ -56,9 +73,51 @@ function setDates() {
   $('to').value = dates.at(-1);
 }
 
-$('file').addEventListener('change', async () => {
-  const file = $('file').files[0];
-  if (!file) return;
+function addCard(parent, group, value, label, checked) {
+  const card = add(parent, 'label', 'card');
+  const radio = add(card, 'input');
+  Object.assign(radio, { type: 'radio', name: group, value, defaultChecked: checked });
+  const chip = add(card, 'span', group === 'theme' ? 'chip' : 'chip back');
+  card.append(label);
+  return { card, chip };
+}
+for (const [value, label] of Object.entries(THEMES)) {
+  const { card, chip } = addCard($('themes'), 'theme', value, label, value === 'messenger');
+  card.dataset.theme = value;
+  add(chip, 'i');
+  add(chip, 'i');
+}
+for (const [value, label] of Object.entries(BACKGROUNDS)) {
+  const { chip } = addCard($('backgrounds'), 'background', value, label, value === 'doodles');
+  if (value === 'colour') chip.textContent = '🎨';
+  else if (value === 'picture') chip.textContent = '🖼️';
+  else if (value) Object.assign(add(chip, 'canvas'), { width: 270, height: 150 }).dataset.kind = value;
+}
+
+// Fills the small pattern pictures with the colours of the theme they stand in.
+function drawPatterns(root, themed) {
+  const style = getComputedStyle(themed), color = (name) => style.getPropertyValue(`--${name}`).trim();
+  for (const canvas of root.querySelectorAll('canvas')) {
+    const tile = pattern(canvas.dataset.kind, color('paper'), color('line')), pen = canvas.getContext('2d');
+    const size = canvas.width / (root === $('backgrounds') ? 1 : 1.5);
+    for (let x = 0; x < canvas.width; x += size) for (let y = 0; y < canvas.height; y += size) pen.drawImage(tile, x, y, size, size);
+  }
+}
+
+$('trySample').addEventListener('click', () => {
+  $('file').value = '';
+  openChat(new File([SAMPLE], 'Sample chat with Anna.txt'));
+});
+$('file').addEventListener('change', () => { if ($('file').files[0]) openChat($('file').files[0]); });
+for (const type of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(type, (event) => {
+  event.preventDefault();
+  $('drop').classList.toggle('over', type === 'dragover');
+  if (type !== 'drop' || !event.dataTransfer.files.length || $('file').disabled) return;
+  $('file').files = event.dataTransfer.files;
+  openChat($('file').files[0]);
+});
+
+async function openChat(file) {
   clearBook();
   ticked.clear();
   $('options').hidden = true;
@@ -93,7 +152,8 @@ $('file').addEventListener('change', async () => {
   $('options').hidden = false;
   const photos = chat.messages.filter((m) => m.photo).length;
   say(`Found ${chat.messages.length.toLocaleString('en')} messages and ${photos.toLocaleString('en')} photos. Left out ${chat.leftOut.toLocaleString('en')} notices, deleted messages and missing media.`);
-});
+  $('status').scrollIntoView();
+}
 
 $('order').addEventListener('change', () => {
   const next = readChat(text, zip?.names, $('order').value);
@@ -110,19 +170,19 @@ $('order').addEventListener('change', () => {
 function setLook() {
   dropPdf();
   for (const el of [$('book'), $('sample')]) {
-    el.dataset.theme = $('theme').value;
+    el.dataset.theme = choice('theme');
     el.dataset.layout = $('layout').value;
   }
   $('mine').hidden = $('layout').value !== 'bubbles';
   for (const { m, box } of items) box.classList.toggle('mine', m.sender === $('me').value);
 }
-for (const id of ['theme', 'layout', 'me']) $(id).addEventListener('change', setLook);
+for (const id of ['themes', 'layout', 'me']) $(id).addEventListener('change', setLook);
 
 // Draws the background once, for the preview, the book, the printed page and the PDF.
 async function setBackground() {
   const job = ++backJob;
   dropPdf();
-  const kind = $('background').value, file = $('picture').files[0];
+  const kind = choice('background'), file = $('picture').files[0];
   $('colourBox').hidden = kind !== 'colour';
   $('pictureBox').hidden = kind !== 'picture';
   const style = getComputedStyle($('sample')), color = (name) => style.getPropertyValue(`--${name}`).trim();
@@ -150,17 +210,14 @@ async function setBackground() {
   // Colours the printed page to its edges. @page cannot read the theme's variables, and Chrome drops the colour too if there is an image.
   tint.replaceSync(`@page { background: ${back.color}; }`);
 }
-for (const id of ['background', 'picture']) $(id).addEventListener('change', setBackground);
+for (const id of ['themes', 'backgrounds', 'picture']) $(id).addEventListener('change', setBackground);
+$('themes').addEventListener('change', () => drawPatterns($('backgrounds'), $('sample')));
 for (const id of ['colour', 'fade']) $(id).addEventListener('input', setBackground);
-$('theme').addEventListener('change', () => {
-  if ($('theme').value === 'messenger' && !$('background').value) $('background').value = 'doodles';
-  setBackground();
-});
 
 // Photos are sized for the page, so a new page needs a new book. Ticks are kept.
 for (const id of ['size', 'width', 'height', 'columns']) $(id).addEventListener('change', () => {
   setPaper();
-  if ($('background').value === 'picture') setBackground();
+  if (choice('background') === 'picture') setBackground();
   if (!items.length) return;
   clearBook();
   say('The page changed. Choose "Make the book" again.');
@@ -236,7 +293,7 @@ function showChoice() {
   for (const [el, all] of full) el.querySelector('.pick').checked = all;
   const long = { day: 'numeric', month: 'long', year: 'numeric' };
   $('dates').textContent = first ? `${show(first.date, long)} to ${show(last.date, long)}` : '';
-  $('count').textContent = `${count.toLocaleString('en')} of ${items.length.toLocaleString('en')} messages will be printed`;
+  $('count').textContent = `${count.toLocaleString('en')} of ${items.length.toLocaleString('en')} messages in the book`;
   $('print').disabled = $('pdf').disabled = !count;
 }
 
@@ -317,7 +374,8 @@ $('options').addEventListener('submit', async (event) => {
   try {
     const unread = await makeBook(messages);
     $('bar').hidden = false;
-    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick messages to leave them out, or to print only those. "Download PDF" works on every device. Its pages are pictures. For a PDF with text you can search, print from Chrome or Edge on a computer and choose "Save as PDF", with margins on "Default".`);
+    $('result').scrollIntoView();
+    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick any message to leave it out, then download the PDF.${apple ? '' : ' For a PDF with text you can search, use Print in Chrome or Edge and choose "Save as PDF".'}`);
   } catch (error) {
     clearBook();
     say(`The book could not be made. ${error.message}`);
@@ -331,6 +389,8 @@ $('print').addEventListener('click', () => print());
 setPaper();
 setLook();
 setBackground();
+drawPatterns($('backgrounds'), $('sample'));
+drawPatterns(document.querySelector('.mock'), document.querySelector('.mock .look'));
 
 $('pdf').addEventListener('click', async () => {
   dropPdf();

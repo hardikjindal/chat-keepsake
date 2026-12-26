@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readChat } from '../chat.js';
-import { openZip } from '../zip.js';
-import { wrap, writePdf } from '../pdf.js';
+import { readChat } from '../site/chat.js';
+import { openZip } from '../site/zip.js';
+import { wrap, writePdf } from '../site/pdf.js';
 import { makeZip } from './make-zip.js';
 
 const brief = (chat) => chat.messages.map((m) => [m.date, m.time, m.sender, m.text]);

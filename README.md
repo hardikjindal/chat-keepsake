@@ -1,8 +1,12 @@
 # Chat Keepsake
 
-**Chat Keepsake turns an exported WhatsApp chat into a book you can print, with photos.** It runs in your browser. Your chat is never uploaded.
+**Chat Keepsake turns an exported WhatsApp chat into a PDF book you can print, with photos.** It runs in your browser, so your chat is never uploaded.
 
-> Early trial. Not affiliated with WhatsApp. It has been tested with made-up chats, not yet with a wide range of real exports.
+**Use it now: [keepsake.strikingstories.com](https://keepsake.strikingstories.com/)**
+
+[![A book page with chat bubbles, next to the words: The chats you love, kept in a book](site/share.png)](https://keepsake.strikingstories.com/)
+
+Free, no sign-up, no ads and no analytics. Made by [Striking Stories](https://strikingstories.com/). Not affiliated with WhatsApp or Meta.
 
 ## Use
 
@@ -28,6 +32,10 @@ Other people wrote parts of the chat. Ask them before you share the book.
 - Printed page numbers need a recent version of Chrome or Edge.
 - Safari, and every browser on iPhone and iPad, cannot print this design well, so they offer only **Download PDF**. Print that file instead.
 
+## Tested with
+
+One real iPhone export, on an iPhone, and made-up chats in the common Android and iPhone date formats. If your export does not open, [tell us](https://github.com/hardikjindal/chat-keepsake/issues) the date format it uses. Never attach a real chat.
+
 ## Run it on your computer
 
 ```
@@ -43,4 +51,12 @@ npm install
 npm test
 ```
 
-`chat.js` reads the chat, `zip.js` opens the export, `app.js` makes the book, `background.js` draws the backgrounds and `pdf.js` makes the PDF. Never add a real chat to this repository, even as a test.
+Everything the website serves is in `site/`. There, `chat.js` reads the chat, `zip.js` opens the export, `app.js` makes the book, `background.js` draws the backgrounds and `pdf.js` makes the PDF. Never add a real chat to this repository, even as a test.
+
+## Publish
+
+`npm run deploy` puts the `site` folder on Cloudflare. It needs access to the Striking Stories account. To host your own copy, change the address in `wrangler.jsonc`, `site/index.html`, `site/robots.txt`, `site/sitemap.xml` and `site/llms.txt`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The Plus Jakarta Sans font is under the [SIL Open Font License](site/jakarta-license.txt). The Striking Stories name and logo are not part of either licence.
