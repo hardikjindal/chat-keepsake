@@ -3,8 +3,8 @@ import { openZip } from './zip.js';
 
 const $ = (id) => document.getElementById(id);
 const DOTS = 8.4; // Photo pixels per millimetre of paper: about 210 dots per inch.
-const paper = new CSSStyleSheet();
-document.adoptedStyleSheets = [paper];
+const paper = new CSSStyleSheet(), tint = new CSSStyleSheet();
+document.adoptedStyleSheets = [paper, tint];
 let chat, zip, text, photoSize, links = [], items = [], ticked = new Set();
 
 const say = (message) => { $('status').textContent = message; };
@@ -27,9 +27,10 @@ function clearBook() {
 
 function setPaper() {
   const [width, height] = $('size').value ? $('size').value.split(' ').map(Number) : [$('width').valueAsNumber, $('height').valueAsNumber];
+  const columns = Number($('columns').value) || (width >= 200 ? 2 : 1);
   const photo = Math.round(height * 0.45);
-  photoSize = Math.round(Math.max(width - 28, photo) * DOTS); // The side margins take 28 mm.
-  paper.replaceSync(`@page { size: ${width}mm ${height}mm; } article { --photo: ${photo}mm; --cover: ${Math.round(height * 0.28)}mm; }`);
+  photoSize = Math.round(Math.max((width - 28) / columns, photo) * DOTS); // The side margins take 28 mm.
+  paper.replaceSync(`@page { size: ${width}mm ${height}mm; } article { --photo: ${photo}mm; --cover: ${height - 34}mm; --columns: ${columns}; }`);
 }
 
 function setDates() {
@@ -66,6 +67,9 @@ $('file').addEventListener('change', async () => {
     return;
   }
   const people = [...new Set(chat.messages.map((m) => m.sender))];
+  $('me').replaceChildren(...people.map((name) => new Option(name)));
+  // The export is named after the other person, so the right side is for whoever is not in that name.
+  $('me').value = people.find((name) => !file.name.includes(name)) ?? people[0];
   $('title').value = people.length <= 3 ? people.join(' and ') : 'Our chat';
   $('order').value = chat.order;
   setDates();
@@ -86,7 +90,22 @@ $('order').addEventListener('change', () => {
   setDates();
 });
 
-$('theme').addEventListener('change', () => { $('book').dataset.theme = $('theme').value; });
+function setLook() {
+  $('book').dataset.theme = $('theme').value;
+  $('book').dataset.layout = $('layout').value;
+  // Colours the printed page to its edges. @page cannot read the theme's variables.
+  tint.replaceSync(`@page { background: ${getComputedStyle($('book')).getPropertyValue('--paper')}; }`);
+  $('mine').hidden = $('layout').value !== 'bubbles';
+  for (const { m, box } of items) box.classList.toggle('mine', m.sender === $('me').value);
+}
+for (const id of ['theme', 'layout', 'me']) $(id).addEventListener('change', setLook);
+
+// Photos are sized for the page, so a new page needs a new book. Ticks are kept.
+for (const id of ['size', 'width', 'height', 'columns']) $(id).addEventListener('change', () => {
+  if (!items.length) return;
+  clearBook();
+  say('The page changed. Choose "Make the book" again.');
+});
 
 $('size').addEventListener('change', () => {
   const own = !$('size').value;
@@ -169,11 +188,19 @@ $('book').addEventListener('change', ({ target }) => {
   showChoice();
 });
 
+// 00000004-Anna Smith.vcf is a contact card. Names of recordings and videos say nothing to a reader.
+function fileLabel(name) {
+  if (/\.(opus|m4a|mp3|aac|ogg|amr)$/i.test(name)) return '🎤 Voice message';
+  if (/\.(mp4|mov|3gp|avi|webm)$/i.test(name)) return '🎬 Video';
+  const plain = name.replace(/^\d{8}-/, '');
+  return /\.vcf$/i.test(plain) ? `👤 Contact: ${plain.slice(0, -4)}` : `📎 ${plain}`;
+}
+
 async function makeBook(messages) {
-  const book = $('book');
-  const cover = add(book, 'header', 'cover');
+  const cover = add($('book'), 'header', 'cover');
   add(cover, 'h2', '', $('title').value).dir = 'auto';
   add(cover, 'p').id = 'dates';
+  const book = add($('book'), 'div', 'pages');
 
   let month, day, monthBox, dayBox, unread = 0;
   const photos = [];
@@ -194,13 +221,15 @@ async function makeBook(messages) {
     const name = add(box, 'b', '', m.sender);
     name.dir = 'auto';
     items.push({ m, box, tick, name, dayBox, monthBox });
-    if (m.photo && $('photos').checked) photos.push([add(box, 'div', 'photo'), m.file]);
-    else if (m.file) add(box, 'i', '', m.photo ? 'Photo' : `File: ${m.file}`);
-    const p = add(box, 'p', '', m.text);
+    const bubble = add(box, 'div', 'bubble');
+    if (m.photo && $('photos').checked) photos.push([add(bubble, 'div', 'photo'), m.file]);
+    else if (m.file) add(bubble, 'i', '', m.photo ? '📷 Photo' : fileLabel(m.file));
+    const p = add(bubble, 'p', m.text ? '' : 'bare', m.text);
     p.dir = 'auto';
     add(p, 'time', '', ` ${m.time}`);
   }
 
+  setLook();
   showChoice();
 
   for (const [i, [box, name]] of photos.entries()) {
@@ -227,7 +256,7 @@ $('options').addEventListener('submit', async (event) => {
   try {
     const unread = await makeBook(messages);
     $('bar').hidden = false;
-    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick messages to leave them out, or to print only those. For a PDF, choose "Save as PDF" in the print window.`);
+    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick messages to leave them out, or to print only those. For a PDF, choose "Save as PDF" in the print window. Leave its margins on "Default".`);
   } catch (error) {
     clearBook();
     say(`The book could not be made. ${error.message}`);

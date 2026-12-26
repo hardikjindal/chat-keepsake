@@ -39,6 +39,12 @@
     <label>Dates in the file are written
       <select id="order"><option value="dmy">Day first (25/12)</option><option value="mdy">Month first (12/25)</option></select>
     </label>
+    <label>Style
+      <select id="layout"><option value="bubbles">Chat bubbles</option><option value="simple">Simple text</option></select>
+    </label>
+    <label id="mine">Whose messages go on the right?
+      <select id="me"></select>
+    </label>
     <label>Theme
       <select id="theme"><option value="classic">Classic</option><option value="rose">Rose</option><option value="forest">Forest</option><option value="ocean">Ocean</option><option value="plain">Plain black and white</option></select>
     </label>
@@ -49,6 +55,9 @@
       <label>Width in mm <input type="number" id="width" min="80" step="any" value="148" required disabled></label>
       <label>Height in mm <input type="number" id="height" min="80" step="any" value="210" required disabled></label>
     </div>
+    <label>Columns
+      <select id="columns"><option value="">Automatic (two on large pages)</option><option value="1">One</option><option value="2">Two</option></select>
+    </label>
     <label class="tick"><input type="checkbox" id="photos" checked> Include photos</label>
     <p>Other people wrote parts of this chat. Ask them before you share the book.</p>
     <button>Make the book</button>
@@ -61,6 +70,6 @@
   <span id="count" role="status"></span>
   <button id="print" type="button">Print or save as PDF</button>
 </div>
-<article id="book" aria-label="Your book"></article>
+<article id="book" data-layout="bubbles" aria-label="Your book"></article>
 </body>
 </html>

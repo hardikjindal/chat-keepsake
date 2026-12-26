@@ -8,20 +8,20 @@
 
 1. In WhatsApp, open a chat and choose **Export chat**. Include media if you want photos.
 2. Open Chat Keepsake and choose the exported file.
-3. Pick a title, dates, theme and page size, then choose **Make the book**.
+3. Pick a title, dates, style, theme and page size, then choose **Make the book**.
 4. Tick messages, or whole days, to leave them out or to print only those.
-5. Choose **Print or save as PDF**.
+5. Choose **Print or save as PDF**. Leave the margins on **Default**, or page numbers can disappear.
 
-There are five themes. Page sizes are A4, A5, A6, Letter, half letter, 6 × 9 in, 8 × 8 in, or your own.
+Messages show as chat bubbles or as simple text, in one or two columns. There are five themes. Page sizes are A4, A5, A6, Letter, half letter, 6 × 9 in, 8 × 8 in, or your own.
 
 Other people wrote parts of the chat. Ask them before you share the book.
 
 ## Limits
 
-- Videos and voice messages appear only as a file name.
+- Videos and voice messages appear only as a label.
 - Notices, deleted messages and media missing from the export are left out. Deleted messages are recognised in English only. In other languages, tick them to leave them out.
-- Chat Keepsake sets no limit on messages, photos or file size, but browsers do. In a test, Chrome printed 25,000 messages (1,663 pages) and failed at 50,000. Print a longer chat in parts, using the dates.
-- Large chats make long books. A test chat with 5,000 messages and 300 photos made over 600 A5 pages.
+- Chat Keepsake sets no limit on messages, photos or file size, but browsers do. In a test, Chrome printed 25,000 messages (2,172 A5 pages) and failed at 50,000. Print a longer chat in parts, using the dates.
+- Large chats make long books. A test chat with 5,000 messages and 300 photos made 222 A4 pages or 649 A5 pages.
 - Ticks are lost when you close the page, choose another file or change the date order.
 - Page numbers need a recent version of Chrome or Edge.
 

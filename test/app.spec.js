@@ -98,3 +98,27 @@ test('uses the chosen theme and page size', async ({ page, browserName }) => {
   expect(Math.abs(width - 100 / 25.4 * 72)).toBeLessThan(2);
   expect(Math.abs(height - 720)).toBeLessThan(2);
 });
+
+test('shows bubbles on the right side, with readable file names', async ({ page }) => {
+  await pick(page, 'WhatsApp Chat with Anna.zip', makeZip({
+    '_chat.txt': [
+      '24/12/2026, 9:00 pm - Anna: Hello',
+      '24/12/2026, 9:01 pm - Ben: 00000004-Aunt May.vcf (file attached)',
+      '24/12/2026, 9:02 pm - Ben: PTT-1.opus (file attached)',
+    ].join('\n'),
+    '00000004-Aunt May.vcf': 'x',
+    'PTT-1.opus': 'x',
+  }));
+  await expect(page.locator('#me')).toHaveValue('Ben');
+  await page.selectOption('#size', '210 297');
+  await page.click('text=Make the book');
+  await expect(page.locator('.mine')).toHaveText([/Contact: Aunt May 21:01/, /Voice message 21:02/]);
+  await page.selectOption('#me', 'Anna');
+  await expect(page.locator('.mine')).toHaveText([/Hello/]);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.pages')).toHaveCSS('column-count', '2');
+  await page.emulateMedia({ media: 'screen' });
+  await page.selectOption('#columns', '1');
+  await expect(page.locator('#status')).toContainText('The page changed');
+  await expect(page.locator('#bar')).toBeHidden();
+});
