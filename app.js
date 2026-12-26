@@ -2,8 +2,10 @@ import { readChat } from './chat.js';
 import { openZip } from './zip.js';
 
 const $ = (id) => document.getElementById(id);
-const PHOTO_SIZE = 1000; // Longest side in pixels: about 250 dots per inch on an A5 page.
-let chat, zip, text, links = [];
+const DOTS = 8.4; // Photo pixels per millimetre of paper: about 210 dots per inch.
+const paper = new CSSStyleSheet();
+document.adoptedStyleSheets = [paper];
+let chat, zip, text, photoSize, links = [], items = [], ticked = new Set();
 
 const say = (message) => { $('status').textContent = message; };
 const add = (parent, tag, className, content) => {
@@ -19,7 +21,15 @@ function clearBook() {
   links.forEach((link) => URL.revokeObjectURL(link));
   links = [];
   $('book').replaceChildren();
-  $('print').hidden = true;
+  $('bar').hidden = true;
+  items = [];
+}
+
+function setPaper() {
+  const [width, height] = $('size').value ? $('size').value.split(' ').map(Number) : [$('width').valueAsNumber, $('height').valueAsNumber];
+  const photo = Math.round(height * 0.45);
+  photoSize = Math.round(Math.max(width - 28, photo) * DOTS); // The side margins take 28 mm.
+  paper.replaceSync(`@page { size: ${width}mm ${height}mm; } article { --photo: ${photo}mm; --cover: ${Math.round(height * 0.28)}mm; }`);
 }
 
 function setDates() {
@@ -32,6 +42,7 @@ $('file').addEventListener('change', async () => {
   const file = $('file').files[0];
   if (!file) return;
   clearBook();
+  ticked.clear();
   $('options').hidden = true;
   zip = null;
   say('Reading the chat…');
@@ -70,14 +81,23 @@ $('order').addEventListener('change', () => {
     return say('The dates in this file do not fit that order.');
   }
   clearBook();
+  ticked.clear();
   chat = next;
   setDates();
+});
+
+$('theme').addEventListener('change', () => { $('book').dataset.theme = $('theme').value; });
+
+$('size').addEventListener('change', () => {
+  const own = !$('size').value;
+  $('own').hidden = !own;
+  $('width').disabled = $('height').disabled = !own;
 });
 
 // Smaller copies keep the page and the PDF light. One photo is opened at a time.
 async function smallPhoto(name) {
   const bitmap = await createImageBitmap(await zip.read(name));
-  const scale = Math.min(1, PHOTO_SIZE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, photoSize / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -103,36 +123,85 @@ async function addPhoto(box, name) {
   box.append(img);
 }
 
+function addTick(box, label) {
+  const tick = add(box, 'input', 'pick');
+  tick.type = 'checkbox';
+  tick.setAttribute('aria-label', label);
+  return tick;
+}
+
+// Hides what will not be printed, and keeps a name above the first printed message of each person.
+function showChoice() {
+  const only = $('mode').value === 'only';
+  const used = new Set(), full = new Map();
+  let day, sender, first, last, count = 0;
+  for (const { m, box, tick, name, dayBox, monthBox } of items) {
+    if (dayBox !== day) {
+      day = dayBox;
+      sender = null;
+      full.set(day, true);
+    }
+    tick.checked = ticked.has(m);
+    if (!tick.checked) full.set(day, false);
+    const keep = tick.checked === only;
+    box.classList.toggle('out', !keep);
+    name.hidden = keep && m.sender === sender;
+    if (!keep) continue;
+    sender = m.sender;
+    used.add(dayBox).add(monthBox);
+    first ||= m;
+    last = m;
+    count++;
+  }
+  for (const el of $('book').querySelectorAll('h3, h4')) el.classList.toggle('out', !used.has(el));
+  for (const [el, all] of full) el.querySelector('.pick').checked = all;
+  const long = { day: 'numeric', month: 'long', year: 'numeric' };
+  $('dates').textContent = first ? `${show(first.date, long)} to ${show(last.date, long)}` : '';
+  $('count').textContent = `${count.toLocaleString('en')} of ${items.length.toLocaleString('en')} messages will be printed`;
+  $('print').disabled = !count;
+}
+
+$('mode').addEventListener('change', showChoice);
+$('book').addEventListener('change', ({ target }) => {
+  const box = target.parentElement;
+  for (const item of items)
+    if (item.box === box || item.dayBox === box) ticked[target.checked ? 'add' : 'delete'](item.m);
+  showChoice();
+});
+
 async function makeBook(messages) {
   const book = $('book');
   const cover = add(book, 'header', 'cover');
   add(cover, 'h2', '', $('title').value).dir = 'auto';
-  const long = { day: 'numeric', month: 'long', year: 'numeric' };
-  add(cover, 'p', '', `${show(messages[0].date, long)} to ${show(messages.at(-1).date, long)}`);
+  add(cover, 'p').id = 'dates';
 
-  let month, day, sender, unread = 0;
+  let month, day, monthBox, dayBox, unread = 0;
   const photos = [];
   for (const m of messages) {
     if (m.date.slice(0, 7) !== month) {
       month = m.date.slice(0, 7);
-      add(book, 'h3', '', show(m.date, { month: 'long', year: 'numeric' }));
+      monthBox = add(book, 'h3', '', show(m.date, { month: 'long', year: 'numeric' }));
     }
     if (m.date !== day) {
       day = m.date;
-      sender = null;
-      add(book, 'h4', '', show(m.date, { weekday: 'long', day: 'numeric', month: 'long' }));
+      const label = show(m.date, { weekday: 'long', day: 'numeric', month: 'long' });
+      dayBox = add(book, 'h4');
+      addTick(dayBox, `Tick all messages of ${label}`);
+      add(dayBox, 'span', '', label);
     }
     const box = add(book, 'section', 'message');
-    if (m.sender !== sender) {
-      sender = m.sender;
-      add(box, 'b', '', sender).dir = 'auto';
-    }
+    const tick = addTick(box, `Tick message from ${m.sender}, ${m.time}`);
+    const name = add(box, 'b', '', m.sender);
+    name.dir = 'auto';
+    items.push({ m, box, tick, name, dayBox, monthBox });
     if (m.photo && $('photos').checked) photos.push([add(box, 'div', 'photo'), m.file]);
     else if (m.file) add(box, 'i', '', m.photo ? 'Photo' : `File: ${m.file}`);
     const p = add(box, 'p', '', m.text);
     p.dir = 'auto';
     add(p, 'time', '', ` ${m.time}`);
   }
+
+  showChoice();
 
   for (const [i, [box, name]] of photos.entries()) {
     if (i % 10 === 0) say(`Adding photo ${i + 1} of ${photos.length}…`);
@@ -150,14 +219,15 @@ $('options').addEventListener('submit', async (event) => {
   event.preventDefault();
   const messages = chat.messages.filter((m) => m.date >= $('from').value && m.date <= $('to').value);
   clearBook();
+  setPaper();
   if (!messages.length) return say('There are no messages between those dates.');
   const controls = document.querySelectorAll('main input, main select, main button');
   controls.forEach((el) => { el.disabled = true; });
   say('Making the book…');
   try {
     const unread = await makeBook(messages);
-    $('print').hidden = false;
-    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} For a PDF, choose "Save as PDF" in the print window.`);
+    $('bar').hidden = false;
+    say(`Your book is ready.${unread ? ` ${unread} ${unread === 1 ? 'photo' : 'photos'} could not be read.` : ''} Tick messages to leave them out, or to print only those. For a PDF, choose "Save as PDF" in the print window.`);
   } catch (error) {
     clearBook();
     say(`The book could not be made. ${error.message}`);

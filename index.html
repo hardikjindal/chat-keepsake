@@ -31,7 +31,7 @@
   </label>
 
   <form id="options" hidden>
-    <label>Book title <input id="title" maxlength="80" required></label>
+    <label>Book title <input id="title" required></label>
     <div class="pair">
       <label>From <input type="date" id="from" required></label>
       <label>To <input type="date" id="to" required></label>
@@ -39,14 +39,28 @@
     <label>Dates in the file are written
       <select id="order"><option value="dmy">Day first (25/12)</option><option value="mdy">Month first (12/25)</option></select>
     </label>
+    <label>Theme
+      <select id="theme"><option value="classic">Classic</option><option value="rose">Rose</option><option value="forest">Forest</option><option value="ocean">Ocean</option><option value="plain">Plain black and white</option></select>
+    </label>
+    <label>Page size
+      <select id="size"><option value="148 210">A5 (148 × 210 mm)</option><option value="105 148">A6 (105 × 148 mm)</option><option value="210 297">A4 (210 × 297 mm)</option><option value="215.9 279.4">Letter (8.5 × 11 in)</option><option value="139.7 215.9">Half letter (5.5 × 8.5 in)</option><option value="152.4 228.6">Book (6 × 9 in)</option><option value="203.2 203.2">Square (8 × 8 in)</option><option value="">Your own size</option></select>
+    </label>
+    <div class="pair" id="own" hidden>
+      <label>Width in mm <input type="number" id="width" min="80" step="any" value="148" required disabled></label>
+      <label>Height in mm <input type="number" id="height" min="80" step="any" value="210" required disabled></label>
+    </div>
     <label class="tick"><input type="checkbox" id="photos" checked> Include photos</label>
     <p>Other people wrote parts of this chat. Ask them before you share the book.</p>
     <button>Make the book</button>
   </form>
 
   <p id="status" role="status"></p>
-  <button id="print" type="button" hidden>Print or save as PDF</button>
 </main>
+<div id="bar" role="group" aria-label="Choose messages and print" hidden>
+  <label>Ticked messages <select id="mode"><option value="out">Leave out</option><option value="only">Print only these</option></select></label>
+  <span id="count" role="status"></span>
+  <button id="print" type="button">Print or save as PDF</button>
+</div>
 <article id="book" aria-label="Your book"></article>
 </body>
 </html>

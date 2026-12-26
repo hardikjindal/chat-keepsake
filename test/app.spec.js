@@ -48,3 +48,53 @@ test('explains files it cannot use, then works with a good one', async ({ page }
   await pick(page, 'chat.txt', Buffer.from(chat));
   await expect(page.locator('#options')).toBeVisible();
 });
+
+test('leaves out ticked messages, or prints only those', async ({ page }) => {
+  await pick(page, 'chat.txt', Buffer.from([
+    '24/12/2026, 9:00 pm - Anna: one',
+    '24/12/2026, 9:01 pm - Anna: two',
+    '02/01/2027, 9:00 am - Ben: three',
+  ].join('\n')));
+  await page.click('text=Make the book');
+  await page.emulateMedia({ media: 'print' });
+  const names = page.locator('.message b:visible'), texts = page.locator('.message p:visible');
+  await expect(names).toHaveText(['Anna', 'Ben']);
+  const tick = async (label) => {
+    await page.emulateMedia({ media: 'screen' });
+    await page.getByLabel(label).click();
+    await page.emulateMedia({ media: 'print' });
+  };
+
+  await tick('Tick message from Anna, 21:00');
+  await expect(texts).toHaveText([/two/, /three/]);
+  await expect(names, 'the name moves to the next message').toHaveText(['Anna', 'Ben']);
+  await tick('Tick all messages of Saturday 2 January');
+  await expect(texts).toHaveText([/two/]);
+  await expect(page.locator('h3:visible')).toHaveText(['December 2026']);
+  await expect(page.locator('.cover p')).toHaveText('24 December 2026 to 24 December 2026');
+
+  await page.emulateMedia({ media: 'screen' });
+  await page.selectOption('#mode', 'only');
+  await expect(page.locator('#count')).toHaveText('2 of 3 messages will be printed');
+  await page.click('text=Make the book');
+  await expect(page.locator('#count'), 'ticks survive a new book').toHaveText('2 of 3 messages will be printed');
+  await page.emulateMedia({ media: 'print' });
+  await expect(texts).toHaveText([/one/, /three/]);
+});
+
+test('uses the chosen theme and page size', async ({ page, browserName }) => {
+  await pick(page, 'chat.txt', Buffer.from(chat));
+  await page.selectOption('#theme', 'forest');
+  await page.selectOption('#size', '');
+  await page.fill('#width', '100');
+  await page.fill('#height', '254');
+  await page.click('text=Make the book');
+  await expect(page.locator('#bar')).toBeVisible();
+  await expect(page.locator('.cover h2')).toHaveCSS('color', 'rgb(47, 107, 60)');
+  expect(await page.evaluate(() => document.adoptedStyleSheets[0].cssRules[0].cssText)).toContain('100mm 254mm');
+  if (browserName !== 'chromium') return; // Only Chromium can make a PDF here.
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  const [, width, height] = /MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf);
+  expect(Math.abs(width - 100 / 25.4 * 72)).toBeLessThan(2);
+  expect(Math.abs(height - 720)).toBeLessThan(2);
+});

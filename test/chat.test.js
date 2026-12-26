@@ -66,6 +66,14 @@ test('a pasted line with an impossible date stays in its message', () => {
   assert.match(chat.messages[0].text, /pasted/);
 });
 
+test('reads the zip64 form of very large exports', async () => {
+  const good = makeZip({ '_chat.txt': 'hello', 'a.jpg': 'abc' }, true);
+  const zip = await openZip(new Blob([good]));
+  assert.deepEqual(zip.names, ['_chat.txt', 'a.jpg']);
+  assert.equal(await (await zip.read('a.jpg')).text(), 'abc');
+  await assert.rejects(openZip(new Blob([good.subarray(1)])), /damaged/);
+});
+
 test('reads zip entries and refuses broken files', async () => {
   const good = makeZip({ '_chat.txt': 'café'.repeat(100), 'café.jpg': 'abc' });
   const zip = await openZip(new Blob([good]));
