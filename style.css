@@ -64,4 +64,8 @@ time { font-size: .7rem; color: #5f544c; white-space: nowrap; }
   .message p { orphans: 3; widows: 3; }
   .photo { break-inside: avoid; }
   .photo img { max-height: var(--photo); }
+  .bubble:has(.photo) { break-inside: avoid; }
+  .apple .pages { columns: auto; }
+  .apple .cover { height: auto; aspect-ratio: 5 / 6; }
+  .apple .photo img { max-height: min(var(--photo), 140mm); }
 }

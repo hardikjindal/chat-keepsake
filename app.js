@@ -5,6 +5,10 @@ const $ = (id) => document.getElementById(id);
 const DOTS = 8.4; // Photo pixels per millimetre of paper: about 210 dots per inch.
 const paper = new CSSStyleSheet(), tint = new CSSStyleSheet();
 document.adoptedStyleSheets = [paper, tint];
+// Safari, and every browser on iPhone and iPad, cuts columns through photos and ignores the @page size, colour and numbers.
+const apple = CSS.supports('font', '-apple-system-body');
+$('book').classList.toggle('apple', apple);
+$('apple').hidden = !apple;
 let chat, zip, text, photoSize, links = [], items = [], ticked = new Set();
 
 const say = (message) => { $('status').textContent = message; };
@@ -30,7 +34,7 @@ function setPaper() {
   const columns = Number($('columns').value) || (width >= 200 ? 2 : 1);
   const photo = Math.round(height * 0.45);
   photoSize = Math.round(Math.max((width - 28) / columns, photo) * DOTS); // The side margins take 28 mm.
-  paper.replaceSync(`@page { size: ${width}mm ${height}mm; } article { --photo: ${photo}mm; --cover: ${height - 34}mm; --columns: ${columns}; }`);
+  paper.replaceSync(`@page { size: ${width}mm ${height}mm; } article { --photo: ${photo}mm; --cover: ${height - 34}mm; --columns: ${columns > 1 ? columns : 'auto'}; }`);
 }
 
 function setDates() {

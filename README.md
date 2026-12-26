@@ -24,6 +24,7 @@ Other people wrote parts of the chat. Ask them before you share the book.
 - Large chats make long books. A test chat with 5,000 messages and 300 photos made 222 A4 pages or 649 A5 pages.
 - Ticks are lost when you close the page, choose another file or change the date order.
 - Page numbers need a recent version of Chrome or Edge.
+- Safari, and every browser on iPhone and iPad, prints in one column on its own paper size, without page colour or page numbers. For the full design, use Chrome or Edge on a computer.
 
 ## Run it on your computer
 

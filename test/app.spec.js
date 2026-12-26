@@ -117,6 +117,8 @@ test('shows bubbles on the right side, with readable file names', async ({ page 
   await expect(page.locator('.mine')).toHaveText([/Hello/]);
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.pages')).toHaveCSS('column-count', '2');
+  await page.evaluate(() => document.querySelector('#book').classList.add('apple'));
+  await expect(page.locator('.pages'), 'Apple cuts columns through photos').toHaveCSS('column-count', 'auto');
   await page.emulateMedia({ media: 'screen' });
   await page.selectOption('#columns', '1');
   await expect(page.locator('#status')).toContainText('The page changed');
