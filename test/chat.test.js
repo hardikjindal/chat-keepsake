@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readChat } from '../chat.js';
-import { openZip } from '../zip.js';
+import { readChat } from '../site/chat.js';
+import { openZip } from '../site/zip.js';
+import { wrap, writePdf } from '../site/pdf.js';
 import { makeZip } from './make-zip.js';
 
 const brief = (chat) => chat.messages.map((m) => [m.date, m.time, m.sender, m.text]);
@@ -66,6 +67,14 @@ test('a pasted line with an impossible date stays in its message', () => {
   assert.match(chat.messages[0].text, /pasted/);
 });
 
+test('reads the zip64 form of very large exports', async () => {
+  const good = makeZip({ '_chat.txt': 'hello', 'a.jpg': 'abc' }, true);
+  const zip = await openZip(new Blob([good]));
+  assert.deepEqual(zip.names, ['_chat.txt', 'a.jpg']);
+  assert.equal(await (await zip.read('a.jpg')).text(), 'abc');
+  await assert.rejects(openZip(new Blob([good.subarray(1)])), /damaged/);
+});
+
 test('reads zip entries and refuses broken files', async () => {
   const good = makeZip({ '_chat.txt': 'café'.repeat(100), 'café.jpg': 'abc' });
   const zip = await openZip(new Blob([good]));
@@ -73,4 +82,24 @@ test('reads zip entries and refuses broken files', async () => {
   assert.equal(await (await zip.read('_chat.txt')).text(), 'café'.repeat(100));
   await assert.rejects(openZip(new Blob([good.subarray(0, 60)])), /not a complete zip/);
   await assert.rejects(openZip(new Blob(['hello'])), /not a complete zip/);
+});
+
+test('wraps lines without losing text, in any language', () => {
+  const lines = (text) => wrap(text, 10, (s) => [...s].length);
+  assert.deepEqual(lines('one two three\n\nfour'), ['one two', 'three', '', 'four']);
+  assert.deepEqual(lines('see abcdefghijklmnop ok'), ['see', 'abcdefghij', 'klmnop ok']);
+  assert.deepEqual(lines('at a.com/bcd?efgh=ij'), ['at a.com/', 'bcd?efgh=', 'ij']);
+  const chinese = '今天天气很好我们一起去公园散步吧。';
+  assert.equal(lines(chinese).join(''), chinese);
+  assert.ok(lines(chinese).every((line) => [...line].length <= 10));
+});
+
+test('writes a PDF whose index points at every object', async () => {
+  const jpeg = new Blob([new Uint8Array([255, 216, 0, 200, 255, 217])]);
+  const pdf = Buffer.from(await writePdf([1, 2].map(() => ({ jpeg, width: 10, height: 20 })), 148, 210, 'Zoë 🎉').arrayBuffer()).toString('latin1');
+  const starts = [...pdf.matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
+  assert.equal(starts.length, 9);
+  starts.forEach((at, i) => assert.ok(pdf.startsWith(`${i + 1} 0 obj\n`, at)));
+  assert.ok(pdf.startsWith('xref', Number(/startxref\n(\d+)/.exec(pdf)[1])));
+  assert.match(pdf, /MediaBox \[0 0 419\.53 595\.28\]/);
 });

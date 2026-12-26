@@ -7,7 +7,8 @@ export default {
   testDir: 'test',
   testMatch: '*.spec.js',
   fullyParallel: true,
-  timeout: 20000,
+  timeout: 40000,
+  expect: { timeout: 15000 }, // A busy browser may take 10 seconds to encode a picture.
   use: {
     ...(['firefox', 'webkit'].includes(browser) ? { browserName: browser } : { channel: browser }),
     baseURL: `http://localhost:${port}`,

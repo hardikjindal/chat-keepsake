@@ -2,12 +2,14 @@
   "name": "chat-keepsake",
   "version": "0.0.0",
   "private": true,
+  "homepage": "https://keepsake.strikingstories.com/",
   "description": "Turn an exported WhatsApp chat into a printable book, without uploading it",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "node serve.js",
     "phone": "node serve.js --phone",
+    "deploy": "npx wrangler@4.177.0 deploy",
     "test": "node --test test/chat.test.js && playwright test"
   },
   "devDependencies": {

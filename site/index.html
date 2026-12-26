@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Turn a WhatsApp Chat Into a Book, Free | Chat Keepsake</title>
+<meta name="description" content="Turn an exported WhatsApp chat into a printable PDF book with photos, themes and page numbers. Free, no sign-up, and your chat never leaves your device.">
+<link rel="canonical" href="https://keepsake.strikingstories.com/">
+<meta name="theme-color" content="#f5f1e6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chat Keepsake">
+<meta property="og:title" content="Turn a WhatsApp chat into a book">
+<meta property="og:description" content="A printable PDF book with photos, themes and page numbers. Free, and your chat never leaves your device.">
+<meta property="og:url" content="https://keepsake.strikingstories.com/">
+<meta property="og:image" content="https://keepsake.strikingstories.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chat Keepsake: turn a WhatsApp chat into a book">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://strikingstories.com/#org", "name": "Striking Stories", "url": "https://strikingstories.com/"}, {"@type": "WebSite", "@id": "https://keepsake.strikingstories.com/#website", "url": "https://keepsake.strikingstories.com/", "name": "Chat Keepsake", "inLanguage": "en", "publisher": {"@id": "https://strikingstories.com/#org"}}, {"@type": "WebApplication", "@id": "https://keepsake.strikingstories.com/#app", "name": "Chat Keepsake", "url": "https://keepsake.strikingstories.com/", "image": "https://keepsake.strikingstories.com/share.png", "description": "Turns an exported WhatsApp chat into a printable PDF book with photos, in the browser and without uploading the chat.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any, in a web browser", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Chat bubbles, photos and captions", "Six themes, patterns and own pictures as background", "Leave out or keep selected messages", "A4, A5, A6, Letter, 6 x 9 in, square and custom page sizes", "PDF download on phones and computers", "No upload, account, ads or analytics"], "license": "https://opensource.org/license/mit", "publisher": {"@id": "https://strikingstories.com/#org"}, "sameAs": "https://github.com/hardikjindal/chat-keepsake"}, {"@type": "FAQPage", "@id": "https://keepsake.strikingstories.com/#questions", "mainEntity": [{"@type": "Question", "name": "What is Chat Keepsake?", "acceptedAnswer": {"@type": "Answer", "text": "Chat Keepsake is a free web tool that turns an exported WhatsApp chat into a PDF book you can print. It is made by Striking Stories, a digital studio, and its code is open source."}}, {"@type": "Question", "name": "Is my chat private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The book is made inside your browser. Your chat and photos are not uploaded, and the page has no ads, analytics or accounts. When you close the page, it forgets everything."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no charge, no sign-up and no watermark. You only pay a printer if you want a paper copy."}}, {"@type": "Question", "name": "Does it work on a phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It works in the browser on a phone or a computer. For a very long chat, use a computer or make the book in parts by choosing dates, because phones have less memory."}}, {"@type": "Question", "name": "How many pages will my book have?", "acceptedAnswer": {"@type": "Answer", "text": "In our test, 5,000 messages and 300 photos made about 220 A4 pages in two columns, or about 650 A5 pages."}}, {"@type": "Question", "name": "Can I leave out messages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After you make the book, tick single messages or whole days. You can leave out what you ticked, or keep only that."}}, {"@type": "Question", "name": "What happens to voice messages and videos?", "acceptedAnswer": {"@type": "Answer", "text": "They appear as a short label with the time, because paper cannot play them. Photos are printed in full."}}, {"@type": "Question", "name": "Can I print the book as a real bound book?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Download the PDF and give it to a print shop or an online book printer. Choose the page size they ask for, such as A5 or 6 × 9 inches."}}, {"@type": "Question", "name": "What if my export does not open?", "acceptedAnswer": {"@type": "Answer", "text": "Export the chat again and choose the .zip or .txt file without changing it. If it still fails, tell us on GitHub or at hello@strikingstories.com. Never send us the chat itself."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#make">Skip to the book maker</a>
+<header class="top">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36"> Chat Keepsake</a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#export">Export guide</a>
+    <a href="#questions">Questions</a>
+    <a href="https://github.com/hardikjindal/chat-keepsake">GitHub</a>
+  </nav>
+  <a class="button small" href="#make">Make your book</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">WhatsApp chat to printed book</p>
+      <h1>The chats you love, kept in a <em>book</em>.</h1>
+      <p class="lead">Chat Keepsake turns an exported WhatsApp chat into a PDF book you can print, with chat bubbles, photos and your own design. It works in your browser, so your chat never leaves your device.</p>
+      <p class="actions"><a class="button" href="#make">Make your book</a> <button class="button quiet" id="trySample" type="button">Try a sample chat</button></p>
+      <ul class="ticks"><li>Free</li><li>No sign-up</li><li>Nothing uploaded</li><li>Open source</li></ul>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="look" data-theme="messenger" data-layout="bubbles">
+        <canvas data-kind="doodles" width="720" height="960"></canvas>
+        <p class="day"><span>Friday 25 December</span></p>
+        <section class="message"><b>Anna</b><div class="bubble"><p>Do you still have that café photo? ☕ <time>09:14</time></p></div></section>
+        <section class="message mine"><b>Ben</b><div class="bubble"><p>I kept all of them <time>09:15</time></p></div></section>
+        <section class="message"><b>Anna</b><div class="bubble"><p>We should print this whole chat one day <time>09:16</time></p></div></section>
+        <section class="message mine"><b>Ben</b><div class="bubble"><p>Already on it 📖❤️ <time>09:17</time></p></div></section>
+      </div>
+    </div>
+  </section>
+
+  <section id="make" aria-labelledby="makeTitle">
+    <h2 id="makeTitle">Make your book</h2>
+    <noscript>Please turn on JavaScript to make a book.</noscript>
+    <label class="file" id="drop">
+      <strong>Choose your WhatsApp export</strong>
+      <span>or drop the .zip or .txt file here</span>
+      <input type="file" id="file" accept=".zip,.txt,application/zip,text/plain">
+      <span class="safe">Stays on this device. Nothing is uploaded.</span>
+    </label>
+    <p class="help">No export yet? <a href="#export">See how to get one</a>. It takes about a minute.</p>
+    <p id="status" role="status"></p>
+
+    <form id="options" hidden>
+      <div class="fields">
+        <fieldset>
+          <legend>Your book</legend>
+          <label>Book title <input id="title" required></label>
+          <div class="pair">
+            <label>From <input type="date" id="from" required></label>
+            <label>To <input type="date" id="to" required></label>
+          </div>
+          <label>Dates in the file are written
+            <select id="order"><option value="dmy">Day first (25/12)</option><option value="mdy">Month first (12/25)</option></select>
+          </label>
+          <label class="tick"><input type="checkbox" id="photos" checked> Include photos</label>
+        </fieldset>
+        <fieldset>
+          <legend>Design</legend>
+          <div class="group" role="radiogroup" aria-labelledby="themeName">
+            <span id="themeName">Theme</span>
+            <div class="cards" id="themes"></div>
+          </div>
+          <div class="group" role="radiogroup" aria-labelledby="backName">
+            <span id="backName">Background</span>
+            <div class="cards" id="backgrounds"></div>
+          </div>
+          <label id="colourBox" hidden>Page colour <input type="color" id="colour" value="#dbe7f0"></label>
+          <div id="pictureBox" hidden>
+            <label>Choose a picture <input type="file" id="picture" accept="image/*"></label>
+            <label>Fade the picture <input type="range" id="fade" min="0" max="90" step="10" value="40"></label>
+          </div>
+          <p id="plainPrint" class="help" hidden>This background is kept by <b>Download PDF</b>. <b>Print</b> leaves it out.</p>
+          <div class="pair">
+            <label>Style
+              <select id="layout"><option value="bubbles">Chat bubbles</option><option value="simple">Simple text</option></select>
+            </label>
+            <label id="mine">On the right side
+              <select id="me"></select>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Pages</legend>
+          <div class="pair">
+            <label>Page size
+              <select id="size"><option value="148 210">A5 (148 × 210 mm)</option><option value="105 148">A6 (105 × 148 mm)</option><option value="210 297">A4 (210 × 297 mm)</option><option value="215.9 279.4">Letter (8.5 × 11 in)</option><option value="139.7 215.9">Half letter (5.5 × 8.5 in)</option><option value="152.4 228.6">Book (6 × 9 in)</option><option value="203.2 203.2">Square (8 × 8 in)</option><option value="">Your own size</option></select>
+            </label>
+            <label>Columns
+              <select id="columns"><option value="">Automatic</option><option value="1">One</option><option value="2">Two</option></select>
+            </label>
+          </div>
+          <div class="pair" id="own" hidden>
+            <label>Width in mm <input type="number" id="width" min="80" step="any" value="148" required disabled></label>
+            <label>Height in mm <input type="number" id="height" min="80" step="any" value="210" required disabled></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="side">
+        <p id="previewName">Preview</p>
+        <article id="sample" class="look" role="img" aria-labelledby="previewName">
+          <h3>December 2026</h3>
+          <h4><span>Friday 25 December</span></h4>
+          <section class="message"><b>Anna</b><div class="bubble"><p>Happy birthday! 🎂 <time>09:41</time></p></div></section>
+          <section class="message mine"><b>Ben</b><div class="bubble"><p>Thank you! See you at 8 <time>09:42</time></p></div></section>
+          <section class="message"><b>Anna</b><div class="bubble"><p>I will bring the cake, you bring the stories <time>09:43</time></p></div></section>
+        </article>
+        <button class="button">Make the book</button>
+        <p class="help">Other people wrote parts of this chat. Ask them before you share the book.</p>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div id="result">
+  <div id="bar" role="group" aria-label="Choose messages and save" hidden>
+    <label>Ticked messages <select id="mode"><option value="out">Leave out</option><option value="only">Keep only these</option></select></label>
+    <span id="count" role="status"></span>
+    <button id="pdf" class="button small" type="button">Download PDF</button>
+    <button id="print" class="button small quiet" type="button">Print</button>
+    <a id="save" hidden>Save the PDF</a>
+  </div>
+  <article id="book" class="look" data-layout="bubbles" aria-label="Your book"></article>
+</div>
+
+<div class="info">
+  <section id="how">
+    <p class="eyebrow">How it works</p>
+    <h2>From chat to book in three steps</h2>
+    <ol class="steps">
+      <li><h3>Export the chat</h3><p>WhatsApp can save any chat as a file. Include media to get the photos too.</p></li>
+      <li><h3>Design your book</h3><p>Choose a theme, a background and a page size. Leave out any message you do not want.</p></li>
+      <li><h3>Download the PDF</h3><p>Print it at home, or take the file to a print shop and have it bound.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="eyebrow">What you get</p>
+    <h2>A book that still feels like your chat</h2>
+    <ul class="features">
+      <li><h3>Bubbles and photos</h3><p>Messages sit on two sides, with names, times and captions. Photos are never cut between pages.</p></li>
+      <li><h3>Your own design</h3><p>Six themes, five patterns, any colour, or your own picture behind every page.</p></li>
+      <li><h3>Only what matters</h3><p>Pick the dates, leave out single messages or whole days, or keep only your favourites.</p></li>
+      <li><h3>Any page size</h3><p>A4, A5, A6, Letter, 6 × 9 in, square, or your own size, in one or two columns.</p></li>
+      <li><h3>Every language</h3><p>Emoji, Hindi, Arabic, Chinese and other scripts keep their shape and direction.</p></li>
+      <li><h3>Private by design</h3><p>No account, no tracking and no upload. The code is open, so anyone can check.</p></li>
+    </ul>
+  </section>
+
+  <section id="export">
+    <p class="eyebrow">Export guide</p>
+    <h2>How to export a WhatsApp chat</h2>
+    <div class="guides">
+      <div>
+        <h3>On iPhone</h3>
+        <ol>
+          <li>Open the chat and tap the name at the top.</li>
+          <li>Scroll down and tap <b>Export Chat</b>.</li>
+          <li>Tap <b>Attach Media</b> to include photos.</li>
+          <li>Tap <b>Save to Files</b>, then choose that file here.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>On Android</h3>
+        <ol>
+          <li>Open the chat and tap the three dots.</li>
+          <li>Tap <b>More</b>, then <b>Export chat</b>.</li>
+          <li>Tap <b>Include media</b> to include photos.</li>
+          <li>Save the file, for example to Drive, then choose it here.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <p class="eyebrow">Questions</p>
+    <h2>Good to know</h2>
+    <div class="faq">
+      <details open><summary>What is Chat Keepsake?</summary><p>Chat Keepsake is a free web tool that turns an exported WhatsApp chat into a PDF book you can print. It is made by Striking Stories, a digital studio, and its code is open source.</p></details>
+      <details><summary>Is my chat private?</summary><p>Yes. The book is made inside your browser. Your chat and photos are not uploaded, and the page has no ads, analytics or accounts. When you close the page, it forgets everything.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. There is no charge, no sign-up and no watermark. You only pay a printer if you want a paper copy.</p></details>
+      <details><summary>Does it work on a phone?</summary><p>Yes. It works in the browser on a phone or a computer. For a very long chat, use a computer or make the book in parts by choosing dates, because phones have less memory.</p></details>
+      <details><summary>How many pages will my book have?</summary><p>In our test, 5,000 messages and 300 photos made about 220 A4 pages in two columns, or about 650 A5 pages.</p></details>
+      <details><summary>Can I leave out messages?</summary><p>Yes. After you make the book, tick single messages or whole days. You can leave out what you ticked, or keep only that.</p></details>
+      <details><summary>What happens to voice messages and videos?</summary><p>They appear as a short label with the time, because paper cannot play them. Photos are printed in full.</p></details>
+      <details><summary>Can I print the book as a real bound book?</summary><p>Yes. Download the PDF and give it to a print shop or an online book printer. Choose the page size they ask for, such as A5 or 6 × 9 inches.</p></details>
+      <details><summary>What if my export does not open?</summary><p>Export the chat again and choose the .zip or .txt file without changing it. If it still fails, tell us on GitHub or at hello@strikingstories.com. Never send us the chat itself.</p></details>
+    </div>
+  </section>
+
+  <section class="close">
+    <h2>Some chats deserve more than a scroll.</h2>
+    <p><a class="button gold" href="#make">Make your book</a></p>
+  </section>
+</div>
+
+<footer>
+  <div>
+    <a href="https://strikingstories.com/"><img src="striking-stories.svg" alt="Striking Stories" width="210" height="40"></a>
+    <p>Chat Keepsake is a free tool by Striking Stories, a digital studio for websites, social content and search visibility.</p>
+  </div>
+  <nav aria-label="Footer">
+    <a href="https://strikingstories.com/">strikingstories.com</a>
+    <a href="https://strikingstories.com/contact/">Work with us</a>
+    <a href="https://github.com/hardikjindal/chat-keepsake">Source code on GitHub</a>
+    <a href="https://github.com/hardikjindal/chat-keepsake/issues">Report a problem</a>
+  </nav>
+  <div id="privacy">
+    <h2>Privacy</h2>
+    <p>Your chat, photos and book stay on your device. This site sets no cookies and uses no analytics. Our host, Cloudflare, handles ordinary connection data, such as your IP address, to deliver the page.</p>
+    <p>Not affiliated with, or endorsed by, WhatsApp or Meta. WhatsApp is a trademark of its owner.</p>
+  </div>
+</footer>
+</body>
+</html>

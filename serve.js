@@ -1,21 +1,22 @@
 // A tiny local server for trying the page. Usage: node serve.js [--phone]
 // By default only this computer can connect. --phone also lets devices on the same Wi-Fi in.
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 
 const phone = process.argv.includes('--phone');
 const port = Number(process.env.PORT) || 8140;
-const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
-// Only the app's own files are served, never the whole folder.
-const allowed = /^\/(index\.html|(?:app|chat|zip)\.js|style\.css|icon\.svg)$/;
+const site = new URL('./site/', import.meta.url);
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain', xml: 'application/xml' };
 
 createServer(async (req, res) => {
-  const path = req.url.split('?')[0].replace(/^\/$/, '/index.html');
-  if (!allowed.test(path)) return res.writeHead(404).end();
+  const name = req.url.split('?')[0].slice(1) || 'index.html';
+  const type = types[name.split('.').pop()];
   try {
-    const body = await readFile(new URL(`.${path}`, import.meta.url));
-    res.writeHead(200, { 'content-type': `${types[path.split('.').pop()]}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
+    // Only files listed in the site folder are served, so no address can reach outside it.
+    if (!type || !(await readdir(site)).includes(name)) return res.writeHead(404).end();
+    const body = await readFile(new URL(name, site));
+    res.writeHead(200, { 'content-type': /image|font/.test(type) ? type : `${type}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
   } catch {
     res.writeHead(500).end();
   }

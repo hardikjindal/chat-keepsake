@@ -1,0 +1,20 @@
+# Chat Keepsake
+
+> Chat Keepsake is a free web tool that turns an exported WhatsApp chat into a PDF book you can print. It runs in the browser, so the chat is never uploaded. It is made by Striking Stories, a digital studio, and is open source under the MIT licence.
+
+- Website: https://keepsake.strikingstories.com/
+- Source code: https://github.com/hardikjindal/chat-keepsake
+- Made by: https://strikingstories.com/
+
+## Facts
+
+- Price: free. No account, ads, analytics or watermark.
+- Input: the .zip or .txt file that WhatsApp makes with "Export chat", from iPhone or Android.
+- Output: a PDF with chat bubbles or simple text, photos, captions, dates and page numbers.
+- Design: six themes, five patterns, your own colour or your own picture as the background, one or two columns.
+- Page sizes: A4, A5, A6, Letter, half letter, 6 x 9 in, 8 x 8 in, or a custom size.
+- Choice: pick a date range, leave out single messages or whole days, or keep only selected messages.
+- Size: in a test, 5,000 messages and 300 photos made about 220 A4 pages in two columns, or about 650 A5 pages.
+- Languages: chats in any language, including right-to-left scripts. Deleted-message notices are recognised in English only.
+- Limits: voice messages and videos appear as a label. Pages in the downloaded PDF are pictures, so their text cannot be searched.
+- Not affiliated with WhatsApp or Meta.
